@@ -43,22 +43,6 @@ sobre fotos se usa `text-[#fff]`.
 
 **Rojo = acción**: el rojo Mahou se reserva para la acción principal de cada pantalla y lo que de verdad urge. Pestañas y chips seleccionados van en tinta neutra (`slate-900`), no en rojo.
 
-### Paleta «Bodega» (diciembre 2026)
-
-| Uso | Claro | Oscuro |
-| --- | --- | --- |
-| Cabecera y acción principal | Rojo Mahou `#DE1F26` | Rojo Mahou (cabecera algo más profunda `#BE1A21`) |
-| Fondo | Crema espuma `#F6F1EA` | Gris iOS `#1C1C1E` |
-| Tarjetas | Blanco cálido `#FFFCF8` | `#2C2C2E` |
-| Texto | Bodega `#2A1C1A` (nunca negro puro) | `#F5F5F7` |
-| Texto secundario | `#6E5F58` | `#AEAEB2` |
-| Dato clave (Inicio) | Granate bodega `#3A1418`, texto crema `#F3E9D8`, barra oro `#C9A24A` | Granate `#4C1A20`, oro `#D6B05C` |
-| Gráficos | Bodega | Oro |
-| Audit | Negro bodega con texto crema | Invertido (claro sobre oscuro) |
-| Pendiente | Amarillo iOS (punto `#FFCC00`, fondo `#FFF1BA`, texto `#6E4E00`) | Equivalente oscuro |
-
-El rojo Mahou no se usa en gráficos, avatares ni etiquetas: solo en la cabecera, el logo, el botón principal y lo urgente. Todos los pares texto/fondo comprobados ≥ 4,5:1.
-
 ## 3. Tipografía
 
 | Clase | Uso | Tamaño |
