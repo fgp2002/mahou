@@ -6,18 +6,24 @@
    Rojo Mahou #DE1F26 (tomado del logotipo oficial), sobre blanco como en el envase,
    con neutros cálidos. Los verdes/ámbar/rojos de estado solo comunican estados.
    Todo color sale de estos tokens: claro y oscuro se diseñan por separado. Ver DESIGN.md. */
+/* ── Paleta «Bodega» ───────────────────────────────────────────────────────
+   Rojo Mahou #DE1F26 (logotipo oficial) para la cabecera y la acción principal; fondo crema espuma;
+   texto en tono bodega (nunca negro puro); granate bodega y oro para el dato clave.
+   Estados: Pendiente amarillo (iOS), Vence pronto naranja, Atrasada rojo, Cumplida verde. Audit: negro bodega.
+   Modo oscuro: grises neutros tipo iOS. Ver DESIGN.md. */
 :root {
   color-scheme: light dark;
-  --white: 255 255 255;
-  --slate-50: 247 245 243; --slate-100: 240 237 234; --slate-200: 229 225 221; --slate-300: 211 206 201; --slate-400: 163 158 153;
-  --slate-500: 108 103 98; --slate-600: 87 83 79; --slate-700: 64 61 58; --slate-800: 42 39 37; --slate-900: 23 20 19;
-  --brand-50: 253 237 238; --brand-100: 250 212 214; --brand-300: 240 130 134; --brand-500: 232 60 66; --brand-600: 222 31 38; --brand-700: 184 21 27; --brand-800: 142 16 21;
+  --white: 255 252 248;
+  --slate-50: 246 241 234; --slate-100: 239 232 223; --slate-200: 230 221 210; --slate-300: 212 200 188; --slate-400: 164 150 140;
+  --slate-500: 110 95 88; --slate-600: 90 76 70; --slate-700: 70 57 53; --slate-800: 54 40 37; --slate-900: 42 28 26;
+  --brand-50: 252 234 233; --brand-100: 248 210 210; --brand-300: 238 128 131; --brand-500: 230 58 64; --brand-600: 222 31 38; --brand-700: 176 22 28; --brand-800: 140 16 22;
+  --bodega: 58 20 24; --bodega-ink: 243 233 216; --bodega-soft: 217 201 181; --gold: 201 162 74; --chart: 58 20 24;
   --on-accent: 255 255 255; --danger: 185 28 28;
-  --red-100: 254 226 226; --red-600: 200 30 30; --red-700: 153 27 27;
-  --green-100: 220 252 231; --green-600: 22 130 60; --green-700: 21 100 50;
-  --amber-50: 255 251 235; --amber-100: 254 243 199; --amber-300: 252 211 77; --amber-600: 180 100 5; --amber-700: 150 80 5; --amber-800: 120 60 5;
-  --orange-100: 255 237 213; --orange-800: 154 52 18;
-  --shadow-rgb: 23 20 19; --bar: 222 31 38; --on-photo: 255 255 255; --map-ink: 17 17 17; --map-audit: 17 17 17; --map-pin-ink: 85 85 85; --map-me: 0 122 255;
+  --red-100: 251 226 224; --red-600: 196 32 32; --red-700: 150 26 26;
+  --green-100: 222 245 226; --green-600: 30 125 60; --green-700: 25 98 50;
+  --amber-50: 255 250 230; --amber-100: 255 241 186; --amber-300: 245 205 90; --amber-600: 170 110 0; --amber-700: 140 92 0; --amber-800: 110 78 0;
+  --orange-100: 255 234 212; --orange-800: 150 56 14;
+  --shadow-rgb: 58 20 24; --bar: 222 31 38; --on-photo: 255 255 255; --map-ink: 42 28 26; --map-audit: 42 28 26; --map-pin-ink: 90 76 70; --map-me: 0 122 255;
 }
 /* Medidas: tipografía, radios, espaciado y movimiento. Un único sitio. */
 :root {
@@ -28,35 +34,37 @@
   /* Un solo movimiento para toda la app. */
   --ease: cubic-bezier(0.32, 0.72, 0, 1); --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
   /* Cristal (botones secundarios flotantes) */
-  --glass-bg: 255 255 255; --glass-alpha: 0.74; --glass-edge: 255 255 255; --glass-shine: 255 255 255;
+  --glass-bg: 255 252 248; --glass-alpha: 0.76; --glass-edge: 255 255 255; --glass-shine: 255 255 255;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --white: 30 26 25;
-    --glass-bg: 30 26 25; --glass-alpha: 0.76; --glass-edge: 255 255 255;
-    --slate-50: 18 16 15; --slate-100: 38 34 32; --slate-200: 50 45 43; --slate-300: 70 65 62; --slate-400: 120 114 110;
-    --slate-500: 166 160 155; --slate-600: 204 199 195; --slate-700: 224 220 216; --slate-800: 238 235 232; --slate-900: 247 244 241;
-    --brand-50: 58 20 22; --brand-100: 80 24 27; --brand-300: 160 50 55; --brand-500: 242 72 78; --brand-600: 228 40 47; --brand-700: 248 120 125; --brand-800: 252 160 164;
-    --on-accent: 255 255 255; --danger: 220 50 50;
-    --red-100: 69 26 26; --red-600: 248 113 113; --red-700: 252 165 165;
-    --green-100: 20 60 35; --green-600: 74 222 128; --green-700: 134 239 172;
-    --amber-50: 45 33 10; --amber-100: 66 46 8; --amber-300: 120 90 20; --amber-600: 251 191 36; --amber-700: 252 211 77; --amber-800: 253 224 130;
-    --orange-100: 67 33 15; --orange-800: 253 186 116;
-    --shadow-rgb: 0 0 0; --bar: 150 22 28;
+    --white: 44 44 46;
+    --glass-bg: 44 44 46; --glass-alpha: 0.78; --glass-edge: 255 255 255;
+    --slate-50: 28 28 30; --slate-100: 58 58 60; --slate-200: 72 72 74; --slate-300: 99 99 102; --slate-400: 142 142 147;
+    --slate-500: 174 174 178; --slate-600: 209 209 214; --slate-700: 229 229 234; --slate-800: 242 242 247; --slate-900: 245 245 247;
+    --brand-50: 64 24 26; --brand-100: 88 28 31; --brand-300: 160 50 55; --brand-500: 242 72 78; --brand-600: 222 31 38; --brand-700: 255 128 132; --brand-800: 255 168 171;
+    --bodega: 76 26 32; --bodega-ink: 243 233 216; --bodega-soft: 214 196 178; --gold: 214 176 92; --chart: 214 176 92;
+    --on-accent: 255 255 255; --danger: 230 60 60;
+    --red-100: 72 30 30; --red-600: 255 105 97; --red-700: 255 160 154;
+    --green-100: 22 56 34; --green-600: 80 215 120; --green-700: 140 232 165;
+    --amber-50: 48 40 12; --amber-100: 66 54 10; --amber-300: 120 96 20; --amber-600: 255 204 0; --amber-700: 255 214 10; --amber-800: 255 224 102;
+    --orange-100: 70 38 14; --orange-800: 255 179 100;
+    --shadow-rgb: 0 0 0; --bar: 190 26 33; --map-ink: 28 28 30; --map-audit: 28 28 30;
   }
 }
 :root[data-theme="dark"] {
-    --white: 30 26 25;
-    --glass-bg: 30 26 25; --glass-alpha: 0.76; --glass-edge: 255 255 255;
-    --slate-50: 18 16 15; --slate-100: 38 34 32; --slate-200: 50 45 43; --slate-300: 70 65 62; --slate-400: 120 114 110;
-    --slate-500: 166 160 155; --slate-600: 204 199 195; --slate-700: 224 220 216; --slate-800: 238 235 232; --slate-900: 247 244 241;
-    --brand-50: 58 20 22; --brand-100: 80 24 27; --brand-300: 160 50 55; --brand-500: 242 72 78; --brand-600: 228 40 47; --brand-700: 248 120 125; --brand-800: 252 160 164;
-    --on-accent: 255 255 255; --danger: 220 50 50;
-    --red-100: 69 26 26; --red-600: 248 113 113; --red-700: 252 165 165;
-    --green-100: 20 60 35; --green-600: 74 222 128; --green-700: 134 239 172;
-    --amber-50: 45 33 10; --amber-100: 66 46 8; --amber-300: 120 90 20; --amber-600: 251 191 36; --amber-700: 252 211 77; --amber-800: 253 224 130;
-    --orange-100: 67 33 15; --orange-800: 253 186 116;
-    --shadow-rgb: 0 0 0; --bar: 150 22 28;
+    --white: 44 44 46;
+    --glass-bg: 44 44 46; --glass-alpha: 0.78; --glass-edge: 255 255 255;
+    --slate-50: 28 28 30; --slate-100: 58 58 60; --slate-200: 72 72 74; --slate-300: 99 99 102; --slate-400: 142 142 147;
+    --slate-500: 174 174 178; --slate-600: 209 209 214; --slate-700: 229 229 234; --slate-800: 242 242 247; --slate-900: 245 245 247;
+    --brand-50: 64 24 26; --brand-100: 88 28 31; --brand-300: 160 50 55; --brand-500: 242 72 78; --brand-600: 222 31 38; --brand-700: 255 128 132; --brand-800: 255 168 171;
+    --bodega: 76 26 32; --bodega-ink: 243 233 216; --bodega-soft: 214 196 178; --gold: 214 176 92; --chart: 214 176 92;
+    --on-accent: 255 255 255; --danger: 230 60 60;
+    --red-100: 72 30 30; --red-600: 255 105 97; --red-700: 255 160 154;
+    --green-100: 22 56 34; --green-600: 80 215 120; --green-700: 140 232 165;
+    --amber-50: 48 40 12; --amber-100: 66 54 10; --amber-300: 120 96 20; --amber-600: 255 204 0; --amber-700: 255 214 10; --amber-800: 255 224 102;
+    --orange-100: 70 38 14; --orange-800: 255 179 100;
+    --shadow-rgb: 0 0 0; --bar: 190 26 33; --map-ink: 28 28 30; --map-audit: 28 28 30;
   }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }

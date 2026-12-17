@@ -126,7 +126,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <td className="pl-3 whitespace-nowrap">{MONTHS_SHORT[Number(t.m.slice(5, 7)) - 1]} {t.m.slice(0, 4)}</td>
               <td className="text-right tabular-nums">{t.pct != null ? `${t.pct} %` : "—"}</td>
               <td className="text-right tabular-nums">{t.visits}</td>
-              <td><div className="flex items-center gap-2"><span className="h-2 rounded-full bg-brand-600" style={{ width: `${Math.max(2, (t.executed / trendMax) * 120)}px` }} /><span className="tabular-nums">{eur(t.executed)}</span></div></td>
+              <td><div className="flex items-center gap-2"><span className="h-2 rounded-full bg-chart" style={{ width: `${Math.max(2, (t.executed / trendMax) * 120)}px` }} /><span className="tabular-nums">{eur(t.executed)}</span></div></td>
               <td className="text-right tabular-nums">{t.installed}</td>
               <td className="text-right tabular-nums">{t.removed}</td>
             </tr>

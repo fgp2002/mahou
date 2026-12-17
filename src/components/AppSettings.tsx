@@ -74,7 +74,7 @@ export function AccountPanel({ email }: { email: string }) {
   return (
     <section className="card space-y-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-lg font-bold uppercase text-on-accent">{email.slice(0, 1)}</span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bodega text-lg font-bold uppercase text-bodega-ink">{email.slice(0, 1)}</span>
         <div className="min-w-0"><h2 className="t-section">Cuenta</h2><p className="truncate text-sm text-slate-500">{email}</p></div>
       </div>
       <div className="space-y-2">

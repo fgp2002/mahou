@@ -118,13 +118,13 @@ export default async function Today() {
       )}
 
       <section className="grid-12 gap-3">
-        <Link href="/stores?state=pendiente&state=proxima&state=atrasada" className="card tap col-span-12 flex flex-col justify-between gap-3 lg:col-span-5">
-          <span className="text-sm font-semibold text-slate-600">Visitas que faltan este mes</span>
+        <Link href="/stores?state=pendiente&state=proxima&state=atrasada" className="tap col-span-12 flex flex-col justify-between gap-3 rounded-2xl bg-bodega p-5 text-bodega-ink shadow-card lg:col-span-5">
+          <span className="text-sm font-semibold text-bodega-soft">Visitas que faltan este mes</span>
           <span className="text-5xl font-extrabold tracking-[-0.04em] t-num">{month.pending}</span>
-          <span className="block h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Visitas del mes hechas" aria-valuemin={0} aria-valuemax={month.required} aria-valuenow={month.done}>
-            <span className="block h-full rounded-full bg-brand-600" style={{ width: `${month.required ? Math.round((month.done / month.required) * 100) : 0}%` }} />
+          <span className="block h-2 overflow-hidden rounded-full bg-bodega-ink/15" role="progressbar" aria-label="Visitas del mes hechas" aria-valuemin={0} aria-valuemax={month.required} aria-valuenow={month.done}>
+            <span className="bar-grow-x block h-full rounded-full bg-gold" style={{ width: `${month.required ? Math.round((month.done / month.required) * 100) : 0}%` }} />
           </span>
-          <span className="text-sm text-slate-500 t-num">{month.done} de {month.required} hechas{month.missed ? ` · ${month.missed} sin hacer en plazos cerrados` : ""}</span>
+          <span className="text-sm text-bodega-soft t-num">{month.done} de {month.required} hechas{month.missed ? ` · ${month.missed} sin hacer en plazos cerrados` : ""}</span>
         </Link>
         <div className="col-span-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
           {tiles.map((t) => (

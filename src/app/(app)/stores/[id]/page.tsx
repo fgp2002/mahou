@@ -209,7 +209,7 @@ async function Resumen({ store: s, visits, done, ob, installed, openInc, today }
             {months.map((x) => (
               <div key={x.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-2xs font-semibold tabular-nums text-slate-600">{x.n || ""}</span>
-                <div className="bar-grow w-full rounded-t-md bg-brand-600" style={{ height: `${Math.max(x.n ? 8 : 2, (x.n / mMax) * 100)}%`, opacity: x.n ? 1 : 0.2 }} />
+                <div className="bar-grow w-full rounded-t-md bg-chart" style={{ height: `${Math.max(x.n ? 8 : 2, (x.n / mMax) * 100)}%`, opacity: x.n ? 1 : 0.2 }} />
                 <span className="text-2xs text-slate-500">{x.label}</span>
               </div>
             ))}

@@ -34,11 +34,11 @@ export async function ManagerHome({ me, greeting }: { me: Me; greeting: string }
       </header>
 
       <section className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-        <div className="card flex flex-col justify-between gap-3">
-          <span className="text-sm font-semibold text-slate-600">Cumplimiento de visitas este mes</span>
+        <div className="flex flex-col justify-between gap-3 rounded-2xl bg-bodega p-5 text-bodega-ink shadow-card">
+          <span className="text-sm font-semibold text-bodega-soft">Cumplimiento de visitas este mes</span>
           <span className="text-5xl font-extrabold tracking-[-0.04em] t-num">{p == null ? "—" : `${p}%`}</span>
-          <span className="block h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Cumplimiento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p ?? 0}><span className="block h-full rounded-full bg-brand-600" style={{ width: `${p ?? 0}%` }} /></span>
-          <span className="text-sm text-slate-500 t-num">{s.total.compliance.done} de {s.total.compliance.required} visitas · {s.total.stores} tiendas en tu ámbito</span>
+          <span className="block h-2 overflow-hidden rounded-full bg-bodega-ink/15" role="progressbar" aria-label="Cumplimiento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p ?? 0}><span className="bar-grow-x block h-full rounded-full bg-gold" style={{ width: `${p ?? 0}%` }} /></span>
+          <span className="text-sm text-bodega-soft t-num">{s.total.compliance.done} de {s.total.compliance.required} visitas · {s.total.stores} tiendas en tu ámbito</span>
         </div>
         <div className="grid content-start gap-2.5 sm:grid-cols-2">
           {links.map((l) => (

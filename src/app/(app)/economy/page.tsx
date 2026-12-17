@@ -132,7 +132,7 @@ export default async function EconomyPage({ searchParams }: { searchParams: Prom
               {cats.map(([id, c]) => (
                 <li key={id}>
                   <div className="flex items-baseline justify-between gap-2 text-sm"><Link href={`/economy?${qs({ category: id })}`} className="font-medium hover:text-brand-600">{c.name} <span className="text-xs text-slate-500">({NATURE_LABEL[c.nature as keyof typeof NATURE_LABEL]})</span></Link><b className="tabular-nums">{eur(c.executed)}</b></div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="bar-grow-x h-full rounded-full bg-brand-600" style={{ width: `${T.executed ? Math.max(2, (c.executed / T.executed) * 100) : 0}%` }} /></div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="bar-grow-x h-full rounded-full bg-chart" style={{ width: `${T.executed ? Math.max(2, (c.executed / T.executed) * 100) : 0}%` }} /></div>
                   <div className="mt-0.5 flex justify-between text-2xs text-slate-500"><span>{unitStr(c.units)}</span><Delta now={c.executed} before={c.executedPrev} /></div>
                 </li>
               ))}
@@ -142,13 +142,13 @@ export default async function EconomyPage({ searchParams }: { searchParams: Prom
 
           <section className="card space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="t-section">Evolución (12 meses)</h2>
-              <span className="flex gap-3 text-2xs text-slate-500"><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brand-600" />Dinero</span><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brand-300" />Especie</span><span className="inline-flex items-center gap-1"><i className="h-0.5 w-3 bg-slate-900" />Comprometido</span></span></div>
+              <span className="flex gap-3 text-2xs text-slate-500"><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-chart" />Dinero</span><span className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brand-300" />Especie</span><span className="inline-flex items-center gap-1"><i className="h-0.5 w-3 bg-slate-900" />Comprometido</span></span></div>
             <div className="flex h-40 items-end gap-1.5">
               {evo.map((e) => (
                 <Link key={e.m} href={`/economy?${qs({ period: e.m.slice(0, 7) })}`} className="group relative flex h-full flex-1 flex-col justify-end" data-tip={`${e.m.slice(5, 7)}/${e.m.slice(0, 4)}: ${eur(e.cash + e.kind)} ejecutado · ${eur(e.committed)} comprometido`}>
                   {e.committed > 0 && <span className="absolute inset-x-0 h-0.5 bg-slate-900" style={{ bottom: `${(e.committed / evoMax) * 100}%` }} />}
                   <span className="bar-grow w-full rounded-t-sm bg-brand-300" style={{ height: `${(e.kind / evoMax) * 100}%` }} />
-                  <span className="bar-grow w-full bg-brand-600" style={{ height: `${(e.cash / evoMax) * 100}%`, borderRadius: e.kind ? 0 : "2px 2px 0 0" }} />
+                  <span className="bar-grow w-full bg-chart" style={{ height: `${(e.cash / evoMax) * 100}%`, borderRadius: e.kind ? 0 : "2px 2px 0 0" }} />
                   <span className={clsx("mt-1 text-center text-2xs", e.m.slice(0, 7) === range.from.slice(0, 7) ? "font-bold text-slate-900" : "text-slate-500")}>{MONTHS_SHORT[Number(e.m.slice(5, 7)) - 1]}</span>
                 </Link>
               ))}
