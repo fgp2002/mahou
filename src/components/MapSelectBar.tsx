@@ -42,7 +42,7 @@ export function MapSelectBar({ picked, onRemove, onClear, onClose }: {
     <div className="sheet-up absolute inset-x-2 bottom-2 z-[600] rounded-xl bg-white p-3 shadow-pop md:left-auto md:right-3 md:w-96" data-no-ptr>
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setList(!list)} disabled={!picked.length} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-          <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-brand-600 px-2 text-sm font-bold text-[rgb(var(--on-accent))]">{picked.length}</span>
+          <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-brand-600 px-2 text-sm font-bold text-on-accent">{picked.length}</span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{picked.length ? `tienda${picked.length > 1 ? "s" : ""} seleccionada${picked.length > 1 ? "s" : ""}` : "Toca los pines para elegir tiendas"}</span>
             <span className="block text-xs text-slate-500">{picked.length >= 24 ? "Máximo 24 por ruta" : "Se completa con las pendientes más cercanas"}</span>

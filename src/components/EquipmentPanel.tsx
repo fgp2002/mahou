@@ -65,7 +65,7 @@ export function EquipmentPanel({ storeId, items, types, visitId, initialOpen }: 
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="block text-sm font-bold tabular-nums">{eur(e.paid)}</span>
-                    <span className="block text-[11px] text-slate-500">{e.payments} pago{e.payments === 1 ? "" : "s"}</span>
+                    <span className="block text-2xs text-slate-500">{e.payments} pago{e.payments === 1 ? "" : "s"}</span>
                   </span>
                   <ChevronRight size={16} className="shrink-0 text-slate-400" />
                 </button>
@@ -119,7 +119,7 @@ export function NewEquipmentSheet({ storeId, types, visitId, onClose, onCreated 
           <div className="flex flex-wrap gap-1.5">
             {inv.map((t) => (
               <button key={t.id} type="button" onClick={() => setF({ ...f, typeId: t.id })}
-                className={`tap min-h-10 rounded-full border px-3 text-sm ${f.typeId === t.id ? "border-brand-600 bg-brand-600 font-semibold text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700"}`}>{t.name}</button>
+                className="chip" aria-pressed={f.typeId === t.id}>{t.name}</button>
             ))}
           </div>
         </div>

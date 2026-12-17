@@ -20,11 +20,11 @@ function Delta({ now, before, invert, suffix = "%" }: { now: number | null; befo
   const d = suffix === " p." ? Math.round((now - before) * 10) / 10 : deltaPct(now, before);
   if (d == null) return null;
   const good = invert ? d < 0 : d > 0;
-  return <span className={clsx("inline-flex items-center gap-0.5 text-[11px] font-semibold", d === 0 ? "text-slate-500" : good ? "text-green-700" : "text-[rgb(var(--st-late))]")}>{d === 0 ? "=" : d > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{Math.abs(d)}{suffix}</span>;
+  return <span className={clsx("inline-flex items-center gap-0.5 text-2xs font-semibold", d === 0 ? "text-slate-500" : good ? "text-green-700" : "text-st-late")}>{d === 0 ? "=" : d > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{Math.abs(d)}{suffix}</span>;
 }
 
 function Stat({ label, value, sub, children }: { label: string; value: React.ReactNode; sub?: string; children?: React.ReactNode }) {
-  return <div className="rounded-xl bg-slate-50 p-3"><div className="text-[11px] text-slate-500">{label}</div><div className="text-lg font-bold tabular-nums">{value}</div>{sub && <div className="text-[11px] text-slate-500">{sub}</div>}{children}</div>;
+  return <div className="rounded-xl bg-slate-50 p-3"><div className="text-2xs text-slate-500">{label}</div><div className="text-lg font-bold tabular-nums">{value}</div>{sub && <div className="text-2xs text-slate-500">{sub}</div>}{children}</div>;
 }
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -146,7 +146,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <td className="text-right tabular-nums">{s.comp.required ? `${s.comp.done}/${s.comp.required}` : "—"}</td>
                 <td className="text-right font-semibold tabular-nums">{s.executed ? eur(s.executed) : "—"}</td>
                 <td className="text-xs text-slate-600">{Object.entries(s.elements).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(" · ") || "—"}</td>
-                <td className={clsx("text-right tabular-nums", s.incOpen > 0 && "font-semibold text-[rgb(var(--st-late))]")}>{s.incOpen || "—"}</td>
+                <td className={clsx("text-right tabular-nums", s.incOpen > 0 && "font-semibold text-st-late")}>{s.incOpen || "—"}</td>
               </tr>
             ))}</tbody>
           </table></div>

@@ -108,8 +108,8 @@ export function PaymentTypesManager({ types, usage, categories }: { types: Payme
         <ul className="divide-y divide-slate-100 text-sm">
           {categories.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
-              <input className="input !min-h-9 min-w-0 flex-1" defaultValue={c.name} aria-label="Nombre" onBlur={async (e) => { const n = e.target.value.trim(); if (n && n !== c.name) { const { error } = await sb.from("investment_categories").update({ name: n }).eq("id", c.id); setMsg(error ? error.message : "Tipo de inversión renombrado."); router.refresh(); } }} />
-              <select className="input !min-h-9 !w-36" value={c.nature} aria-label="Naturaleza" onChange={async (e) => { await sb.from("investment_categories").update({ nature: e.target.value }).eq("id", c.id); router.refresh(); }}>
+              <input className="input min-w-0 flex-1" defaultValue={c.name} aria-label="Nombre" onBlur={async (e) => { const n = e.target.value.trim(); if (n && n !== c.name) { const { error } = await sb.from("investment_categories").update({ name: n }).eq("id", c.id); setMsg(error ? error.message : "Tipo de inversión renombrado."); router.refresh(); } }} />
+              <select className="input !w-36" value={c.nature} aria-label="Naturaleza" onChange={async (e) => { await sb.from("investment_categories").update({ nature: e.target.value }).eq("id", c.id); router.refresh(); }}>
                 {(Object.keys(NATURE_LABEL) as Nature[]).map((n) => <option key={n} value={n}>{NATURE_LABEL[n]}</option>)}
               </select>
               <span className="text-xs text-slate-500">{types.filter((t) => t.category_id === c.id).length} conceptos</span>

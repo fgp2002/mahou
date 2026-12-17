@@ -33,8 +33,8 @@ export function KpiRow({ b, showTasks = true }: { b: Bucket; showTasks?: boolean
       {items.map((k) => (
         <div key={k.label} className="card flex min-h-[6rem] flex-col justify-between gap-1 !p-3.5">
           <span className="text-xs font-semibold leading-tight text-slate-500">{k.label}</span>
-          <span className={clsx("text-[1.6rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums", k.tone)}>{k.value}</span>
-          {k.hint ? <span className="truncate text-[11px] text-slate-500">{k.hint}</span> : <span />}
+          <span className={clsx("text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums", k.tone)}>{k.value}</span>
+          {k.hint ? <span className="truncate text-2xs text-slate-500">{k.hint}</span> : <span />}
         </div>
       ))}
     </div>

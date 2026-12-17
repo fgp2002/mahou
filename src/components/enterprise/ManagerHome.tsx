@@ -4,7 +4,6 @@ import { formatLong } from "@/lib/domain/dates";
 import { supabaseServer } from "@/lib/supabase/server";
 import { loadScope } from "@/lib/server/scope";
 import { can, roleName, TASK_STATUS, type Me } from "@/lib/enterprise/roles";
-import { MahouEmblem } from "../MahouLogo";
 import { KpiRow, UnitTable } from "./ScopeViews";
 
 /** Inicio de los perfiles que supervisan (dirección, jefes, supervisores, analistas y administración). */
@@ -35,12 +34,11 @@ export async function ManagerHome({ me, greeting }: { me: Me; greeting: string }
       </header>
 
       <section className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-        <div className="card relative flex min-h-[12rem] flex-col justify-between gap-3 overflow-hidden !border-brand-700 !bg-brand-600 !p-5 text-[#fff] shadow-brand md:!p-6">
-          <MahouEmblem size={190} tone="white" className="pointer-events-none absolute -bottom-8 -right-6 opacity-[0.09]" />
-          <span className="relative text-sm font-semibold text-[#fff]/90">Cumplimiento de visitas este mes</span>
-          <span className="relative text-7xl font-extrabold leading-none tracking-[-0.04em] tabular-nums">{p == null ? "—" : `${p}%`}</span>
-          <span className="relative text-sm text-[#fff]/90">{s.total.compliance.done} de {s.total.compliance.required} visitas · {s.total.stores} tiendas en tu ámbito</span>
-          <span className="relative h-2 overflow-hidden rounded-full bg-white/25"><span className="block h-full rounded-full bg-[#fff]" style={{ width: `${p ?? 0}%` }} /></span>
+        <div className="card flex flex-col justify-between gap-3">
+          <span className="text-sm font-semibold text-slate-600">Cumplimiento de visitas este mes</span>
+          <span className="text-5xl font-extrabold tracking-[-0.04em] t-num">{p == null ? "—" : `${p}%`}</span>
+          <span className="block h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Cumplimiento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p ?? 0}><span className="block h-full rounded-full bg-brand-600" style={{ width: `${p ?? 0}%` }} /></span>
+          <span className="text-sm text-slate-500 t-num">{s.total.compliance.done} de {s.total.compliance.required} visitas · {s.total.stores} tiendas en tu ámbito</span>
         </div>
         <div className="grid content-start gap-2.5 sm:grid-cols-2">
           {links.map((l) => (
@@ -64,14 +62,14 @@ export async function ManagerHome({ me, greeting }: { me: Me; greeting: string }
             {!toValidate.length && !overdue.length && !s.total.incidentsHigh && !people.length && <li className="py-2 text-slate-500">Nada urgente ahora mismo.</li>}
           </ul>
           {overdue.length > 0 && (
-            <ul className="space-y-1 pt-1 text-[13px] text-slate-600">{overdue.slice(0, 4).map((t) => <li key={t.id} className="truncate">· {t.title} — {storeName.get(t.store_id) ?? "tienda"}</li>)}</ul>
+            <ul className="space-y-1 pt-1 text-sm text-slate-600">{overdue.slice(0, 4).map((t) => <li key={t.id} className="truncate">· {t.title} — {storeName.get(t.store_id) ?? "tienda"}</li>)}</ul>
           )}
         </section>
         <section className="card space-y-2">
           <h2 className="t-section">Más tiendas atrasadas</h2>
           {worst.length === 0 ? <p className="text-sm text-slate-500">{people.length ? "Nadie de tu equipo tiene tiendas atrasadas." : "Cuando haya personas con cartera en tu ámbito verás aquí quién necesita apoyo."}</p> : (
             <ul className="divide-y divide-slate-200 text-sm">{worst.map((x) => (
-              <li key={x.key} className="flex min-h-12 items-center justify-between gap-2"><span className="min-w-0 truncate">{x.member.full_name}</span><span className="badge bg-st-late text-[#fff]">{x.atrasadas} atrasadas</span></li>
+              <li key={x.key} className="flex min-h-12 items-center justify-between gap-2"><span className="min-w-0 truncate">{x.member.full_name}</span><span className="badge bg-red-100 text-red-700">{x.atrasadas} atrasadas</span></li>
             ))}</ul>
           )}
         </section>
@@ -79,7 +77,7 @@ export async function ManagerHome({ me, greeting }: { me: Me; greeting: string }
 
       {s.byUnit.length > 1 && (
         <section className="card space-y-3">
-          <div className="flex items-center justify-between gap-2"><h2 className="t-section">Por unidad</h2>{links[0]?.href === "/direction" && <Link className="link text-sm" href="/direction">Abrir panel</Link>}</div>
+          <div className="flex items-center justify-between gap-2"><h2 className="t-section">Por unidad</h2>{links[0]?.href === "/direction" && <Link className="link-action" href="/direction">Abrir panel</Link>}</div>
           <UnitTable rows={s.byUnit} />
         </section>
       )}
@@ -121,8 +119,8 @@ async function AdminHome({ me, greeting }: { me: Me; greeting: string }) {
         {tiles.map((t) => (
           <Link key={t.label} href={t.href} className="card tap flex min-h-[6.5rem] flex-col justify-between gap-1 !p-3.5">
             <span className="text-xs font-semibold leading-tight text-slate-500">{t.label}</span>
-            <span className={`text-[1.75rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums ${t.warn ? "text-st-soon" : ""}`}>{t.value}</span>
-            {t.hint ? <span className="truncate text-[11px] text-slate-500">{t.hint}</span> : <span />}
+            <span className={`text-3xl font-extrabold leading-none tracking-[-0.03em] tabular-nums ${t.warn ? "text-st-soon" : ""}`}>{t.value}</span>
+            {t.hint ? <span className="truncate text-2xs text-slate-500">{t.hint}</span> : <span />}
           </Link>
         ))}
       </div>
@@ -136,7 +134,7 @@ async function AdminHome({ me, greeting }: { me: Me; greeting: string }) {
           </ul>
         </section>
         <section className="card space-y-2">
-          <div className="flex items-center justify-between"><h2 className="t-section">Últimos cambios</h2>{can(me.permissions, "auditoria.consultar") && <Link className="link text-sm" href="/admin/audit">Auditoría</Link>}</div>
+          <div className="flex items-center justify-between"><h2 className="t-section">Últimos cambios</h2>{can(me.permissions, "auditoria.consultar") && <Link className="link-action" href="/admin/audit">Auditoría</Link>}</div>
           {(audit ?? []).length === 0 ? <p className="text-sm text-slate-500">Sin movimientos.</p> : (
             <ul className="divide-y divide-slate-200 text-sm">{audit!.map((a) => <li key={a.id} className="flex min-h-11 items-center justify-between gap-2"><span>{a.action.replace(/_/g, " ")}</span><span className="text-xs text-slate-500">{new Date(a.created_at).toLocaleDateString("es-ES", { timeZone: "Europe/Madrid" })}</span></li>)}</ul>
           )}

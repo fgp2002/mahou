@@ -39,6 +39,10 @@ rojo profundo `#96161C` para no deslumbrar.
 **Blanco literal**: `text-white`/`bg-white` siguen el tema (en oscuro son oscuros). Sobre rojo o
 sobre fotos se usa `text-[#fff]`.
 
+**Estados de tienda**: insignia de fondo suave con texto oscuro del mismo tono y un punto de color (contraste ≥ 4,5:1 en claro y oscuro). Nunca texto blanco sobre verde, amarillo o naranja.
+
+**Rojo = acción**: el rojo Mahou se reserva para la acción principal de cada pantalla y lo que de verdad urge. Pestañas y chips seleccionados van en tinta neutra (`slate-900`), no en rojo.
+
 ## 3. Tipografía
 
 | Clase | Uso | Tamaño |
@@ -47,31 +51,40 @@ sobre fotos se usa `text-[#fff]`.
 | `.t-page` | Título de página (`PageHeader`) | 26 → 30 px, 800 |
 | `.t-section` | Título de tarjeta o sección | 17 px, 700 |
 | `.t-eyebrow` | Antetítulo en rojo, mayúsculas | 11 px, 700 |
-| texto | Cuerpo | 14 px (16 px en campos del móvil para evitar zoom) |
+| texto | Cuerpo | 14 px (16 px en campos de móvil y tablet para evitar el zoom de iOS) |
 
-Cifras: `tabular-nums` y peso 800 en indicadores.
+Escala única en `tailwind.config.ts` (`text-2xs` 11 · `xs` 12 · `sm` 14 · `base` 16 · `lg` 18 · `xl` 20 · `2xl` 24 · `3xl` 30 · `4xl` 40 · `5xl` 64), definida como variables `--fs-*`. No se usan tamaños sueltos (`text-[13px]`). Cifras con `.t-num` (cifras tabulares); las tablas `.data-table` ya las llevan.
 
-## 4. Espacio, radios y sombras
+## 4. Espacio, radios, sombras y movimiento
 
-Espaciado en múltiplos de 4 px (Tailwind). Radios: tarjetas `rounded-2xl` (16 px), controles
-`rounded-xl` (12 px), chips `rounded-full`, hojas modales 28 px. Sombras `shadow-card` (reposo),
-`shadow-pop` (menús y modales), `shadow-brand` (elementos rojos destacados).
+Espaciado en múltiplos de 4 px: 12 px entre elementos relacionados (`--gap-rel`), 24 px entre bloques (`--gap-block`). Retícula de 12 columnas para bloques de página (`.grid-12` + `col-span-*`).
+Radios como variables: `--r-xs` 6 · `--r-sm` 8 · `--r-md` 12 (controles, `rounded-xl`) · `--r-lg` 16 (tarjetas, `rounded-2xl`) · `--r-xl` 24 (hojas y barra inferior, `rounded-3xl`) · píldora `rounded-full`. No hay radios sueltos.
+Sombras `shadow-card` (reposo), `shadow-pop` (menús y modales), `shadow-brand` (botón «+»).
+
+**Movimiento**: una sola curva `--ease: cubic-bezier(0.32, 0.72, 0, 1)` y tres duraciones (`--dur-1` 120 ms, `--dur-2` 200 ms, `--dur-3` 320 ms). Sin rebotes. Con «reducir movimiento» todo se detiene (también la escala al pulsar).
 
 ## 5. Componentes
 
-- **Botones**: `.btn` (primario rojo), `.btn-secondary`, `.btn-ghost`, `.btn-danger`. Mínimo 44 px de alto.
+- **Botones**: `.btn` (primario rojo, uno por pantalla), `.btn-secondary`, `.btn-ghost`, `.btn-danger`, `.icon-btn` (solo icono) y `.btn-glass`. Todos: 44 px mínimo, texto en una línea, escala 0,97 al pulsar y contorno de 2 px con teclado.
+- **Cristal (`.glass` + `.btn-glass`)**: solo para botones secundarios que flotan sobre algo (mapa, fotos, barra inferior). Fondo translúcido con desenfoque, borde claro de 1 px y brillo arriba. Sin `backdrop-filter` o con «reducir transparencia» pasa a fondo opaco. Texto `slate-900` sobre ≥ 74 % de blanco: contraste ≥ 4,5:1 incluso sobre rojo o negro.
+- **Tooltips propios** (`Tooltips.tsx`, montado una vez): `data-tip="…"` en cualquier elemento, y automático en botones solo-icono con `aria-label`. Ratón: tras una pausa; teclado: al enfocar; móvil: manteniendo pulsado. No se usa el `title` del navegador.
+- **Chips** (`.chip`): seleccionado con `aria-pressed`/`aria-current` en tinta neutra.
+- **Pestañas** (`.seg` / `.seg-item`): una sola apariencia para Ajustes, Tareas, pasos de la visita, prioridad, etc.
+- **Panel de filtros** (`FilterPanel`): buscador + filtros; en el móvil plegados tras «Filtros (n)». Lo usan Tiendas, Historial, Galería, Economía, Informes, Inventario, Incidencias y Acuerdos. Los filtros de tiendas (`StoreFilterFields`) son los mismos en la lista y en el mapa. Cada filtro abre la misma hoja (`MultiFilter`, también para elección única).
+- **Visor de fotos** (`PhotoViewer`): el mismo en la ficha, el lineal y la galería.
 - **Campos**: `.input` + `.label`; con error `aria-invalid="true"` (borde y anillo rojos, el texto escrito se conserva) y mensaje `.field-error`.
 - **Tarjetas**: `.card`; paneles secundarios `.panel`.
 - **Cabecera de página**: `PageHeader` (título, contador en chip rojo suave, subtítulo, acciones).
 - **Enlaces de texto**: `.link` (rojo, subrayado al pasar el ratón).
 - **Chips de filtro/pestañas** (`.chip`): seleccionado en rojo Mahou.
-- **Modales**: `Sheet` (hoja inferior en móvil, panel centrado en escritorio).
+- **Modales**: siempre `Sheet` (hoja inferior en móvil, panel centrado en escritorio), incluido el menú «Más», los filtros, la nota rápida y el editor de productos.
 - **Tablas**: `.data-table` en escritorio; listas de tarjetas en móvil.
 - **Estados vacíos**: `EmptyState`; carga: `.skeleton`.
 
 ## 6. Navegación y tamaños de pantalla
 
-- **< 1024 px (móvil y tablet)**: barra superior roja con emblema, buscador y alertas; barra inferior flotante (Hoy, Mapa, +, Tiendas, Más).
+- **< 1024 px (móvil y tablet)**: barra superior roja con emblema, buscador y alertas; barra inferior flotante de cristal (Hoy, Mapa, +, Tiendas, Más). El «+» va dentro de la barra, sin sobresalir.
+- **Sin duplicados**: las acciones («Iniciar visita», «Nueva tienda») no son entradas del menú; las alertas viven solo en la campana.
 - **≥ 1024 px (portátil y monitor)**: barra lateral con bloque rojo de marca y secciones; barra superior clara con buscador.
 - Contenido hasta 1400 px de ancho; en pantallas grandes se aprovecha con rejillas (rutas: mapa y paradas lado a lado).
 - Márgenes con `safe-area-inset` para iPhone/Android con muesca.

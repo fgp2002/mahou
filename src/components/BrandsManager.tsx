@@ -127,13 +127,13 @@ export function BrandsManager({ brands }: { brands: BrandUse[] }) {
           {brands.map((b) => (
             <li key={b.id} className="flex items-center gap-3 px-2 py-2">
               <label className="tap relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-brand-600"
-                title={b.logo_path ? "Cambiar logo" : "Añadir logo"} aria-label={b.logo_path ? `Cambiar logo de ${b.name}` : `Añadir logo a ${b.name}`}>
+                data-tip={b.logo_path ? "Cambiar logo" : "Añadir logo"} aria-label={b.logo_path ? `Cambiar logo de ${b.name}` : `Añadir logo a ${b.name}`}>
                 {b.logo_path ? <img src={logoUrl(b.logo_path)} alt="" className="h-full w-full object-contain p-1" /> : <ImagePlus size={18} className="text-slate-400" />}
                 <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={busy} onChange={(e) => { setLogo(b, e.target.files?.[0]); e.target.value = ""; }} />
               </label>
               {edit?.id === b.id ? (
                 <>
-                  <input className="input !min-h-9" autoFocus value={edit.name} maxLength={80} onChange={(e) => setEdit({ ...edit, name: e.target.value })}
+                  <input className="input" autoFocus value={edit.name} maxLength={80} onChange={(e) => setEdit({ ...edit, name: e.target.value })}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); rename(); } if (e.key === "Escape") setEdit(null); }} aria-label="Nuevo nombre" />
                   <button className="icon-btn" aria-label="Guardar nombre" disabled={busy} onClick={rename}><Check size={16} /></button>
                   <button className="icon-btn" aria-label="Cancelar" onClick={() => setEdit(null)}><X size={16} /></button>
@@ -144,7 +144,7 @@ export function BrandsManager({ brands }: { brands: BrandUse[] }) {
                     <span className="block truncate text-sm font-semibold">{b.name}</span>
                     <span className="block text-xs text-slate-500">{b.uses ? `${b.uses} uso${b.uses === 1 ? "" : "s"}` : "Sin usar"}</span>
                   </span>
-                  {b.logo_path && <button className="icon-btn" aria-label={`Quitar logo de ${b.name}`} title="Quitar logo" disabled={busy} onClick={() => removeLogo(b)}><X size={15} /></button>}
+                  {b.logo_path && <button className="icon-btn" aria-label={`Quitar logo de ${b.name}`} data-tip="Quitar logo" disabled={busy} onClick={() => removeLogo(b)}><X size={15} /></button>}
                   <button className="icon-btn" aria-label={`Renombrar ${b.name}`} onClick={() => setEdit({ id: b.id, name: b.name })}><Pencil size={15} /></button>
                   <button className="icon-btn !text-red-600" aria-label={`Eliminar ${b.name}`} disabled={busy} onClick={() => remove(b)}><Trash2 size={15} /></button>
                 </>

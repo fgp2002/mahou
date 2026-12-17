@@ -64,11 +64,11 @@ export function Contacts({ storeId, contacts }: { storeId: string; contacts: Con
               {c.notes && <div className="truncate text-xs text-slate-400">{c.notes}</div>}
             </div>
             <div className="flex items-center gap-0.5">
-              {c.phone && <a className="icon-btn" href={`tel:${c.phone.replace(/\s/g, "")}`} aria-label={`Llamar a ${c.full_name ?? "contacto"}`} title="Llamar"><Phone size={16} /></a>}
-              {c.phone && <a className="icon-btn" href={wa(c.phone)} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle size={16} /></a>}
-              {c.email && <a className="icon-btn" href={`mailto:${c.email}`} aria-label="Email" title="Email"><Mail size={16} /></a>}
-              <button className="icon-btn" onClick={() => setEditing(c)} aria-label="Editar" title="Editar"><Pencil size={15} /></button>
-              <button className="icon-btn !text-red-600" onClick={() => remove(c)} aria-label="Borrar" title="Borrar"><Trash2 size={15} /></button>
+              {c.phone && <a className="icon-btn" href={`tel:${c.phone.replace(/\s/g, "")}`} aria-label={`Llamar a ${c.full_name ?? "contacto"}`} data-tip="Llamar"><Phone size={16} /></a>}
+              {c.phone && <a className="icon-btn" href={wa(c.phone)} target="_blank" rel="noreferrer" aria-label="WhatsApp" data-tip="WhatsApp"><MessageCircle size={16} /></a>}
+              {c.email && <a className="icon-btn" href={`mailto:${c.email}`} aria-label="Email" data-tip="Email"><Mail size={16} /></a>}
+              <button className="icon-btn" onClick={() => setEditing(c)} aria-label="Editar" data-tip="Editar"><Pencil size={15} /></button>
+              <button className="icon-btn !text-red-600" onClick={() => remove(c)} aria-label="Borrar" data-tip="Borrar"><Trash2 size={15} /></button>
             </div>
           </li>
         ))}

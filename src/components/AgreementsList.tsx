@@ -29,10 +29,10 @@ export function AgreementsList({ rows, stores, types, categories, today }: { row
                     <span className="block truncate text-xs text-slate-500">{s?.name}{s?.town ? ` · ${s.town}` : ""}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                       <AgreementBadge status={a.status} />{PERIODICITY_LABEL[a.periodicity]} · {dmy(a.start_date)} → {a.end_date ? dmy(a.end_date) : "sin fin"}
-                      {d != null && d >= 0 && d <= 60 && (a.status === "en_ejecucion" || a.status === "aprobado") && <b className="text-[rgb(var(--st-soon))]">vence en {d} d</b>}
+                      {d != null && d >= 0 && d <= 60 && (a.status === "en_ejecucion" || a.status === "aprobado") && <b className="text-st-soon">vence en {d} d</b>}
                     </span>
                   </span>
-                  <span className="shrink-0 text-right"><b className="block tabular-nums">{eur(Number(a.amount))}</b><span className="text-[11px] text-slate-500">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}/mes</span></span>
+                  <span className="shrink-0 text-right"><b className="block tabular-nums">{eur(Number(a.amount))}</b><span className="text-2xs text-slate-500">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}/mes</span></span>
                   <ChevronRight size={16} className="shrink-0 text-slate-400" />
                 </button>
               </li>

@@ -8,7 +8,7 @@ import { decodePolyline } from "@/lib/domain/geo";
 export interface PreviewStop { lat: number; lng: number; name: string; done: boolean; next: boolean }
 
 const pinHtml = (n: number, s: PreviewStop) =>
-  `<div class="rp-pin${s.done ? " rp-done" : ""}${s.next ? " rp-next" : ""}">${s.done ? "✓" : n}</div>`;
+  `<div class="rp-pin${s.done ? " rp-done" : ""}${s.next ? " rp-next" : ""}">${s.done ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="margin:8px auto 0;display:block"><path d="M20 6 9 17l-5-5"/></svg>' : n}</div>`;
 
 /** Vista previa de la ruta: salida desde casa, paradas numeradas y trazado por carretera animado. */
 export function RoutePreview({ stops, start, polyline }: { stops: PreviewStop[]; start: { lat: number; lng: number } | null; polyline: string | null }) {
@@ -28,16 +28,18 @@ export function RoutePreview({ stops, start, polyline }: { stops: PreviewStop[];
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", tile).addTo(map);
 
       const svg = L.svg();
+      const css = getComputedStyle(document.documentElement);
+      const tok = (n: string) => `rgb(${css.getPropertyValue(n).trim()})`;
       const line: [number, number][] = polyline
         ? decodePolyline(polyline)
         : [...(start ? [[start.lat, start.lng] as [number, number]] : []), ...stops.map((s) => [s.lat, s.lng] as [number, number])];
       if (line.length > 1) {
-        L.polyline(line, { renderer: svg, color: "#fff", weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(map);
-        L.polyline(line, { renderer: svg, color: "#DE1F26", weight: 4.5, lineCap: "round", lineJoin: "round", className: "rp-line" }).addTo(map);
-        L.polyline(line, { renderer: svg, color: "#fff", weight: 2, dashArray: "1 14", lineCap: "round", className: "rp-flow" }).addTo(map);
+        L.polyline(line, { renderer: svg, color: tok("--on-photo"), weight: 8, opacity: 0.9, lineCap: "round", lineJoin: "round" }).addTo(map);
+        L.polyline(line, { renderer: svg, color: tok("--brand-600"), weight: 4.5, lineCap: "round", lineJoin: "round", className: "rp-line" }).addTo(map);
+        L.polyline(line, { renderer: svg, color: tok("--on-photo"), weight: 2, dashArray: "1 14", lineCap: "round", className: "rp-flow" }).addTo(map);
       }
       if (start) {
-        L.marker([start.lat, start.lng], { icon: L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="rp-home" title="Salida">⌂</div>' }), title: "Salida (casa)", zIndexOffset: 500 }).addTo(map);
+        L.marker([start.lat, start.lng], { icon: L.divIcon({ className: "", iconSize: [34, 34], iconAnchor: [17, 17], html: '<div class="rp-home" data-tip="Salida (casa)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></div>' }), zIndexOffset: 500 }).addTo(map);
       }
       stops.forEach((s, i) => {
         L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: pinHtml(i + 1, s) }), title: `${i + 1}. ${s.name}`, zIndexOffset: s.next ? 1000 : 0 })

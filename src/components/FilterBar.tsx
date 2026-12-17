@@ -2,7 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MultiFilter } from "./MultiFilter";
-import { FilterSelect } from "./FilterSelect";
+import { FilterPanel, FilterSearch } from "./FilterPanel";
 
 export interface FilterDef { name: string; label: string; options: [string, string][]; multi?: boolean; all?: string }
 
@@ -24,24 +24,19 @@ export function FilterBar({ filters, search, extra }: { filters: FilterDef[]; se
     u.delete("page");
     start(() => router.replace(`${path}?${u}`, { scroll: false }));
   }
-  const any = filters.some((f) => sp.get(f.name)) || !!sp.get("q");
+  const active = filters.filter((f) => sp.get(f.name)).length;
+  const any = active > 0 || !!sp.get("q");
+  const clear = () => { setQ(""); const u = new URLSearchParams(); for (const k of ["period", "from", "to", "view", "tab"]) { const v = sp.get(k); if (v) u.set(k, v); } start(() => router.replace(`${path}${u.size ? `?${u}` : ""}`, { scroll: false })); };
 
   return (
-    <div className="card space-y-3" aria-busy={pending}>
-      {search && (
-        <input aria-label="Buscar" className="input" placeholder={search} value={q}
-          onChange={(e) => { setQ(e.target.value); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => push({ q: e.target.value.trim() }), 250); }} />
-      )}
+    <FilterPanel busy={pending} active={active} clearDisabled={!any} onClear={clear} actions={extra}
+      search={search ? <FilterSearch label="Buscar" placeholder={search} value={q} onChange={(v) => { setQ(v); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => push({ q: v.trim() }), 250); }} /> : undefined}>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-        {filters.map((f) => f.multi === false
-          ? <FilterSelect key={f.name} label={f.label} value={sp.get(f.name) ?? ""} onChange={(v) => push({ [f.name]: v })} options={f.options} all={f.all} />
-          : <MultiFilter key={f.name} label={f.label} values={sp.getAll(f.name)} onChange={(v) => push({ [f.name]: v })} options={f.options} all={f.all} />)}
+        {filters.map((f) => (
+          <MultiFilter key={f.name} label={f.label} values={sp.getAll(f.name)} options={f.options} all={f.all} single={f.multi === false}
+            onChange={(v) => push({ [f.name]: v })} />
+        ))}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <button className="btn-secondary" disabled={!any} onClick={() => { setQ(""); const u = new URLSearchParams(); for (const k of ["period", "from", "to", "view", "tab"]) { const v = sp.get(k); if (v) u.set(k, v); } start(() => router.replace(`${path}${u.size ? `?${u}` : ""}`, { scroll: false })); }}>Limpiar filtros</button>
-        {extra}
-        {pending && <span className="text-xs text-slate-400">Actualizando…</span>}
-      </div>
-    </div>
+    </FilterPanel>
   );
 }

@@ -47,14 +47,13 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <PageHeader title="Tareas" count={counts.equipo || counts.mias} subtitle={overdue ? `${overdue} fuera de plazo` : "Trabajo asignado a personas o empresas en cada tienda"} />
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+      <nav className="seg h-scroll" aria-label="Bandejas de tareas">
         {tabs.map(([k, label]) => (
-          <Link key={k} href={`/tasks?tab=${k}`} role="tab" aria-selected={tab === k}
-            className={`chip shrink-0 ${tab === k ? "!border-brand-600 !bg-brand-600 !text-[#fff]" : ""}`}>
-            {label} <span className="tabular-nums opacity-80">{counts[k]}</span>
+          <Link key={k} href={`/tasks?tab=${k}`} aria-current={tab === k ? "page" : undefined} className="seg-item">
+            {label} <span className="seg-count">{counts[k]}</span>
           </Link>
         ))}
-      </div>
+      </nav>
       <TaskBoard tasks={rows} tab={tab} me={{ id: me.userId, orgId: me.orgId, perms: me.permissions, isOwner: me.isOwner }}
         stores={Object.fromEntries(stores.map((s) => [s.id, { name: s.name, town: s.town }]))} people={people} companies={companies} today={today} />
     </div>

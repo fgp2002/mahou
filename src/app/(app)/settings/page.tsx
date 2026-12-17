@@ -24,12 +24,11 @@ const SUBS = [["ensenas", "Enseñas"], ["productos", "Productos"], ["pagos", "Co
 type Tab = (typeof TABS)[number][0];
 type Sub = (typeof SUBS)[number][0];
 
-function Segmented<T extends string>({ items, active, href, small }: { items: readonly (readonly [T, string])[]; active: T; href: (k: T) => string; small?: boolean }) {
+function Segmented<T extends string>({ items, active, href, label }: { items: readonly (readonly [T, string])[]; active: T; href: (k: T) => string; label: string }) {
   return (
-    <nav className={clsx("h-scroll flex gap-1 rounded-full bg-slate-100 p-1", small ? "text-xs" : "text-sm")} aria-label="Secciones">
+    <nav className="seg h-scroll" aria-label={label}>
       {items.map(([k, l]) => (
-        <Link key={k} href={href(k)} scroll={false} aria-current={k === active ? "page" : undefined}
-          className={clsx("flex-1 whitespace-nowrap rounded-full px-3 text-center font-semibold transition", small ? "py-1.5" : "py-2", k === active ? "bg-white text-slate-900 shadow-card" : "text-slate-500")}>{l}</Link>
+        <Link key={k} href={href(k)} scroll={false} aria-current={k === active ? "page" : undefined} className="seg-item">{l}</Link>
       ))}
     </nav>
   );
@@ -42,11 +41,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader title="Ajustes" />
-      <Segmented items={TABS} active={tab} href={(k) => `/settings?tab=${k}`} />
+      <Segmented label="Secciones de ajustes" items={TABS} active={tab} href={(k) => `/settings?tab=${k}`} />
       {tab === "jornada" && <Jornada />}
       {tab === "catalogo" && (
         <div className="space-y-4">
-          <Segmented small items={SUBS} active={sub} href={(k) => `/settings?tab=catalogo&sub=${k}`} />
+          <Segmented label="Secciones del catálogo" items={SUBS} active={sub} href={(k) => `/settings?tab=catalogo&sub=${k}`} />
           {sub === "ensenas" && <Ensenas />}
           {sub === "productos" && <Productos />}
           {sub === "pagos" && <Pagos />}

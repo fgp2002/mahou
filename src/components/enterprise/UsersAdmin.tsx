@@ -63,7 +63,7 @@ export function UsersAdmin({ me, members, ownerIds, units, companies, grants, po
                 const g = grants.filter((x) => x.user_id === m.user_id).length;
                 return (
                   <tr key={m.user_id} className="cursor-pointer hover:bg-slate-50" onClick={() => setEdit(m)}>
-                    <td className="pl-5"><b className="block">{m.full_name}{ownerIds.includes(m.user_id) && <span className="badge ml-1.5 bg-brand-600 text-[#fff]">Propietario</span>}</b><span className="text-xs text-slate-500">{m.email}</span></td>
+                    <td className="pl-5"><b className="block">{m.full_name}{ownerIds.includes(m.user_id) && <span className="badge ml-1.5 bg-brand-600 text-on-photo">Propietario</span>}</b><span className="text-xs text-slate-500">{m.email}</span></td>
                     <td>{roleShort(m.role)}</td><td>{scope(m)}</td><td>{m.manager_id ? byId.get(m.manager_id)?.full_name ?? "—" : "—"}</td>
                     <td className="text-right tabular-nums">{portfolio[m.user_id] ?? 0}</td>
                     <td>{g ? <span className="badge bg-brand-50 text-brand-700">{g}</span> : "—"}</td>
@@ -157,7 +157,7 @@ const ROLE_HINT: Record<string, string> = {
   analista: "Consulta y exporta datos de su ámbito, incluida la auditoría. No modifica nada.",
 };
 function RoleSummary({ role }: { role: string }) {
-  return <p className="rounded-xl bg-slate-100 px-3 py-2 text-[13px] text-slate-600">{ROLE_HINT[role]}</p>;
+  return <p className="rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600">{ROLE_HINT[role]}</p>;
 }
 
 function UserSheet({ me, m, isOwnerRow, units, companies, members, grants, byId, onClose, onSecret }: {
@@ -236,7 +236,7 @@ function UserSheet({ me, m, isOwnerRow, units, companies, members, grants, byId,
                   {x.unit_id && <span className="text-slate-500"> · {units.find((u) => u.id === x.unit_id)?.name.split(" › ").at(-1)}</span>}
                   <span className="block text-xs text-slate-500">{x.reason} · por {byId.get(x.granted_by)?.full_name ?? "—"} el {dmy(x.created_at.slice(0, 10))}{x.valid_to ? ` · hasta el ${dmy(x.valid_to.slice(0, 10))}` : ""}</span>
                 </span>
-                {canGrant && <button className="icon-btn shrink-0" title="Retirar" aria-label="Retirar permiso" disabled={busy} onClick={() => { const reason = window.prompt("Motivo para retirar este permiso"); if (reason && reason.trim().length >= 3) run({ op: "revoke", id: x.id, reason }, "Permiso retirado", false); }}><ShieldMinus size={16} /></button>}
+                {canGrant && <button className="icon-btn shrink-0" data-tip="Retirar" aria-label="Retirar permiso" disabled={busy} onClick={() => { const reason = window.prompt("Motivo para retirar este permiso"); if (reason && reason.trim().length >= 3) run({ op: "revoke", id: x.id, reason }, "Permiso retirado", false); }}><ShieldMinus size={16} /></button>}
               </li>))}
             </ul>
           )}
@@ -247,7 +247,7 @@ function UserSheet({ me, m, isOwnerRow, units, companies, members, grants, byId,
                 <select className="input" aria-label="Acción" value={g.action} onChange={(e) => setG({ ...g, action: e.target.value })}>{ACTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                 <select className="input col-span-2 sm:col-span-1" aria-label="Efecto" value={g.effect} onChange={(e) => setG({ ...g, effect: e.target.value })}><option value="allow">Conceder</option><option value="deny">Denegar</option></select>
                 <select className="input col-span-2" aria-label="Limitado a unidad" value={g.unit_id} onChange={(e) => setG({ ...g, unit_id: e.target.value })}><option value="">Sin límite de unidad</option>{units.map((u) => <option key={u.id} value={u.id}>Solo en {u.name}</option>)}</select>
-                <label className="col-span-2 sm:col-span-1"><span className="sr-only">Hasta</span><input type="date" className="input" value={g.valid_to} onChange={(e) => setG({ ...g, valid_to: e.target.value })} title="Hasta (opcional)" /></label>
+                <label className="col-span-2 sm:col-span-1"><span className="sr-only">Hasta</span><input type="date" className="input" value={g.valid_to} onChange={(e) => setG({ ...g, valid_to: e.target.value })} data-tip="Hasta (opcional)" /></label>
               </div>
               <input className="input" placeholder="Motivo (obligatorio): p. ej. sustituye a su jefe en vacaciones" value={g.reason} maxLength={500} onChange={(e) => setG({ ...g, reason: e.target.value })} />
               <button className="btn-secondary w-full" disabled={busy || g.reason.trim().length < 3} onClick={async () => {

@@ -95,7 +95,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
     <div className="mx-auto max-w-6xl space-y-4">
       <section className="card overflow-hidden !p-0">
         <div className="flex items-center gap-4 p-4 md:p-6">
-          <span className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-[3px] md:h-20 md:w-20 ${s.audit ? "ring-slate-900" : "ring-slate-200"}`}>
+          <span className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-2 md:h-20 md:w-20 ${s.audit ? "ring-slate-900" : "ring-slate-200"}`}>
             {logoSrc ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logoSrc} alt="" className="h-11 w-11 object-contain md:h-14 md:w-14" /> : <StoreIcon size={28} className="text-slate-400" />}
           </span>
           <div className="min-w-0 flex-1">
@@ -105,28 +105,27 @@ export default async function StorePage({ params, searchParams }: { params: Prom
               <StateBadge state={ob.state} />
               {s.audit && <span className="badge bg-slate-900 text-slate-50">Audit</span>}
               <span className="badge bg-slate-100 text-slate-600">{FREQ_LABEL[s.frequency]}</span>
-              {openInc.length > 0 && <Link href={tabHref("incidencias")} scroll={false} className="badge bg-st-late font-semibold text-[#fff]">{openInc.length} incidencia{openInc.length === 1 ? "" : "s"}</Link>}
               {s.lat == null && <span className="badge bg-slate-100 text-slate-600">Sin ubicación</span>}
             </div>
           </div>
         </div>
         <dl className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 text-center">
-          <div className="p-3"><dt className="text-[11px] text-slate-500">Última visita</dt><dd className="font-semibold">{dmy(ob.lastVisit)}</dd></div>
-          <div className="p-3"><dt className="text-[11px] text-slate-500">Próxima visita</dt><dd className="font-semibold">{nextPlanned ? dmy(nextPlanned.visit_date) : "—"}</dd></div>
-          <div className="p-3"><dt className="text-[11px] text-slate-500">{nextDue?.label ?? "Vencimiento"}</dt><dd className={clsx("font-semibold", nextDue && nextDue.date <= today && "text-[rgb(var(--st-late))]")}>{nextDue ? dmy(nextDue.date) : "—"}</dd></div>
+          <div className="p-3"><dt className="text-2xs text-slate-500">Última visita</dt><dd className="font-semibold">{dmy(ob.lastVisit)}</dd></div>
+          <div className="p-3"><dt className="text-2xs text-slate-500">Próxima visita</dt><dd className="font-semibold">{nextPlanned ? dmy(nextPlanned.visit_date) : "—"}</dd></div>
+          <div className="p-3"><dt className="text-2xs text-slate-500">{nextDue?.label ?? "Vencimiento"}</dt><dd className={clsx("font-semibold", nextDue && nextDue.date <= today && "text-st-late")}>{nextDue ? dmy(nextDue.date) : "—"}</dd></div>
         </dl>
         <div className="grid grid-cols-3 gap-2 border-t border-slate-100 p-3 md:flex md:p-4">
           <Link href={`/visits/new?store=${s.id}`} className="btn md:flex-none"><Play size={16} /> Visita</Link>
-          {s.lat != null && s.lng != null ? <a className="btn-secondary" target="_blank" rel="noreferrer" href={googleMapsPlaceUrl({ lat: s.lat, lng: s.lng })}><MapPin size={16} /> Navegar</a> : <span className="btn-secondary pointer-events-none opacity-40"><MapPin size={16} /> Navegar</span>}
-          {manager?.phone ? <a className="btn-secondary" href={`tel:${manager.phone.replace(/\s/g, "")}`} title={`Llamar a ${manager.full_name ?? manager.role ?? "contacto"}`}><Phone size={16} /> Llamar</a> : <Link className="btn-secondary" href={tabHref("contactos")} scroll={false}><Phone size={16} /> Llamar</Link>}
+          {s.lat != null && s.lng != null ? <a className="btn-secondary" target="_blank" rel="noreferrer" href={googleMapsPlaceUrl({ lat: s.lat, lng: s.lng })}><MapPin size={16} /> Navegar</a> : <span className="btn-secondary cursor-not-allowed opacity-50" aria-disabled="true" data-tip="Esta tienda aún no tiene ubicación"><MapPin size={16} /> Navegar</span>}
+          {manager?.phone ? <a className="btn-secondary" href={`tel:${manager.phone.replace(/\s/g, "")}`} data-tip={`Llamar a ${manager.full_name ?? manager.role ?? "contacto"}`}><Phone size={16} /> Llamar</a> : <Link className="btn-secondary" href={tabHref("contactos")} scroll={false}><Phone size={16} /> Contactos</Link>}
         </div>
       </section>
 
       <nav className="h-scroll -mx-4 flex gap-1.5 px-4 pb-1 md:mx-0 md:px-0" aria-label="Secciones de la tienda">
         {tabs.map(([k, l]) => (
           <Link key={k} href={tabHref(k)} scroll={false} aria-current={tab === k ? "page" : undefined}
-            className={clsx("tap flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm", tab === k ? "border-brand-600 bg-brand-600 font-semibold text-[rgb(var(--on-accent))]" : "border-slate-200 bg-white text-slate-600")}>
-            {l}{counts[k] ? <span className={clsx("rounded-full px-1.5 text-[11px] tabular-nums", tab === k ? "bg-white/20" : k === "incidencias" ? "bg-st-late text-[#fff]" : "bg-slate-100")}>{counts[k]}</span> : null}
+            className="chip">
+            {l}{counts[k] ? <span className={clsx("rounded-full px-1.5 text-2xs tabular-nums", tab === k ? "bg-slate-50/20" : k === "incidencias" ? "bg-red-100 text-red-700" : "bg-slate-100")}>{counts[k]}</span> : null}
           </Link>
         ))}
       </nav>
@@ -196,11 +195,11 @@ async function Resumen({ store: s, visits, done, ob, installed, openInc, today }
   return (
     <div className="space-y-4">
       <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="card !p-3 text-center"><div className="text-[11px] text-slate-500">Cumplimiento</div><div className="mt-1"><StateBadge state={ob.state} /></div></div>
-        <Link href={`/stores/${s.id}?tab=inventario`} scroll={false} className="card tap !p-3 text-center"><div className="text-[11px] text-slate-500">Elementos instalados</div><div className="text-xl font-bold">{installed}</div></Link>
-        {canMoney ? <Link href={`/stores/${s.id}?tab=pagos`} scroll={false} className="card tap !p-3 text-center"><div className="text-[11px] text-slate-500">Invertido este año</div><div className="text-xl font-bold tabular-nums">{eur(t.executed)}</div></Link>
-          : <Link href={`/stores/${s.id}?tab=visitas`} scroll={false} className="card tap !p-3 text-center"><div className="text-[11px] text-slate-500">Visitas hechas</div><div className="text-xl font-bold tabular-nums">{done.length}</div></Link>}
-        <Link href={`/stores/${s.id}?tab=incidencias`} scroll={false} className="card tap !p-3 text-center"><div className="text-[11px] text-slate-500">Incidencias abiertas</div><div className={clsx("text-xl font-bold", openInc.length > 0 && "text-[rgb(var(--st-late))]")}>{openInc.length}</div></Link>
+        <div className="card !p-3 text-center"><div className="text-2xs text-slate-500">Cumplimiento</div><div className="mt-1"><StateBadge state={ob.state} /></div></div>
+        <Link href={`/stores/${s.id}?tab=inventario`} scroll={false} className="card tap !p-3 text-center"><div className="text-2xs text-slate-500">Elementos instalados</div><div className="text-xl font-bold">{installed}</div></Link>
+        {canMoney ? <Link href={`/stores/${s.id}?tab=pagos`} scroll={false} className="card tap !p-3 text-center"><div className="text-2xs text-slate-500">Invertido este año</div><div className="text-xl font-bold tabular-nums">{eur(t.executed)}</div></Link>
+          : <Link href={`/stores/${s.id}?tab=visitas`} scroll={false} className="card tap !p-3 text-center"><div className="text-2xs text-slate-500">Visitas hechas</div><div className="text-xl font-bold tabular-nums">{done.length}</div></Link>}
+        <Link href={`/stores/${s.id}?tab=incidencias`} scroll={false} className="card tap !p-3 text-center"><div className="text-2xs text-slate-500">Incidencias abiertas</div><div className={clsx("text-xl font-bold", openInc.length > 0 && "text-st-late")}>{openInc.length}</div></Link>
       </section>
       {s.notes && <section className="card"><h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Notas</h2><p className="whitespace-pre-line text-sm">{s.notes}</p></section>}
       <div className="grid gap-4 md:grid-cols-2">
@@ -209,9 +208,9 @@ async function Resumen({ store: s, visits, done, ob, installed, openInc, today }
           <div className="flex h-28 items-end gap-2">
             {months.map((x) => (
               <div key={x.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-[11px] font-semibold tabular-nums text-slate-600">{x.n || ""}</span>
+                <span className="text-2xs font-semibold tabular-nums text-slate-600">{x.n || ""}</span>
                 <div className="bar-grow w-full rounded-t-md bg-brand-600" style={{ height: `${Math.max(x.n ? 8 : 2, (x.n / mMax) * 100)}%`, opacity: x.n ? 1 : 0.2 }} />
-                <span className="text-[10px] text-slate-500">{x.label}</span>
+                <span className="text-2xs text-slate-500">{x.label}</span>
               </div>
             ))}
           </div>
@@ -224,14 +223,14 @@ async function Resumen({ store: s, visits, done, ob, installed, openInc, today }
         </Link>
       </div>
       <section className="card">
-        <div className="mb-2 flex items-center justify-between"><h2 className="t-section">Últimas actuaciones</h2><Link href={`/stores/${s.id}?tab=historico`} scroll={false} className="text-sm font-semibold text-brand-600">Ver todo</Link></div>
+        <div className="mb-2 flex items-center justify-between"><h2 className="t-section">Últimas actuaciones</h2><Link href={`/stores/${s.id}?tab=historico`} scroll={false} className="link-action">Ver todo</Link></div>
         <Timeline items={recent} />
       </section>
       <section className="card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="t-section">Datos de la tienda</h2><QuickNote storeId={s.id} current={s.notes} /></div>
         <StoreHours store={s} />
         <details>
-          <summary className="cursor-pointer text-sm font-semibold text-slate-600">Editar datos{s.source_id ? ` (ID ${s.source_id})` : ""}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-slate-600">Editar datos{s.source_id ? ` (ID ${s.source_id})` : ""}</summary>
           <div className="mt-3"><StoreForm key={s.notes ?? ""} store={s} /></div>
         </details>
       </section>

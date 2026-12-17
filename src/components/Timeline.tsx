@@ -5,8 +5,8 @@ import { dmy } from "@/lib/format";
 
 const ICON: Record<TimelineKind, typeof Box> = { visita: ClipboardCheck, foto: Camera, lineal: ImageIcon, pago: Wallet, acuerdo: FileSignature, elemento: Box, incidencia: AlertTriangle, cambio: Pencil };
 const TONE: Record<TimelineKind, string> = {
-  visita: "bg-slate-900 text-slate-50", foto: "bg-slate-200 text-slate-700", lineal: "bg-slate-200 text-slate-700", pago: "bg-st-ok text-[#fff]",
-  acuerdo: "bg-brand-50 text-brand-700", elemento: "bg-brand-600 text-[rgb(var(--on-accent))]", incidencia: "bg-st-late text-[#fff]", cambio: "bg-slate-100 text-slate-600",
+  visita: "bg-slate-900 text-slate-50", foto: "bg-slate-200 text-slate-700", lineal: "bg-slate-200 text-slate-700", pago: "bg-green-100 text-green-700",
+  acuerdo: "bg-brand-50 text-brand-700", elemento: "bg-slate-200 text-slate-700", incidencia: "bg-red-100 text-red-700", cambio: "bg-slate-100 text-slate-600",
 };
 
 /** Cronología: un día por bloque, cada suceso con su icono y enlace a su información original. */

@@ -16,7 +16,7 @@ export interface VisitPayment {
   brand_id?: string | null; brand_name?: string | null;
 }
 const ST: Record<string, string> = { previsto: "Previsto", aprobado: "Aprobado", comprobado: "Comprobado", abonado: "Abonado", cancelado: "Cancelado" };
-const ST_STYLE: Record<string, string> = { previsto: "bg-slate-200 text-slate-700", aprobado: "bg-brand-50 text-brand-700", comprobado: "bg-st-soon text-[#fff]", abonado: "bg-st-ok text-[#fff]", cancelado: "bg-slate-100 text-slate-400 line-through" };
+const ST_STYLE: Record<string, string> = { previsto: "bg-slate-200 text-slate-700", aprobado: "bg-brand-50 text-brand-700", comprobado: "bg-orange-100 text-orange-800", abonado: "bg-green-100 text-green-700", cancelado: "bg-slate-100 text-slate-400 line-through" };
 
 /** Pagos registrados en una visita: lista con estado y total; en edición, cambiar, quitar y añadir. */
 export function VisitPayments({ visitId, storeId, payments, types, editable }: {
@@ -78,9 +78,9 @@ export function VisitPayments({ visitId, storeId, payments, types, editable }: {
             <span className="min-w-0 flex-1 font-semibold">{name(p)}{p.brand_name && <BrandBadge name={p.brand_name} className="ml-1.5" />}{p.is_demo && <span className="badge ml-2 bg-slate-200 text-slate-700">DEMO</span>}</span>
             {editable ? (
               <>
-                <input className="input !min-h-9 w-24" inputMode="decimal" defaultValue={String(p.amount).replace(".", ",")} aria-label="Importe"
+                <input className="input w-24" inputMode="decimal" defaultValue={String(p.amount).replace(".", ",")} aria-label="Importe"
                   onBlur={(e) => { const n = Number(e.target.value.replace(",", ".")); if (Number.isFinite(n) && n >= 0 && n !== Number(p.amount)) update(p, { amount: n }); }} />
-                <select className="input !min-h-9 w-36" value={p.status} disabled={busy} onChange={(e) => update(p, { status: e.target.value })} aria-label="Estado">
+                <select className="input w-36" value={p.status} disabled={busy} onChange={(e) => update(p, { status: e.target.value })} aria-label="Estado">
                   {Object.entries(ST).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
                 <button className="icon-btn !text-red-600" aria-label={`Quitar ${name(p)}`} disabled={busy} onClick={() => remove(p)}><Trash2 size={16} /></button>

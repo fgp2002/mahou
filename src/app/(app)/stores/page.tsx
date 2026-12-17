@@ -108,8 +108,8 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                 return (
                   <tr key={s.id}>
                     <td className="max-w-[22rem] pl-4">
-                      <Link href={`/stores/${s.id}`} className="flex items-center gap-3">
-                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ${s.audit ? "ring-slate-900" : "ring-slate-200"}`}>
+                      <Link href={`/stores/${s.id}`} className="flex min-h-11 items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
                           {logo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo} alt="" loading="lazy" className="h-6 w-6 object-contain" /> : <StoreIcon size={14} className="text-slate-400" />}
                         </span>
                         <span className="min-w-0">
@@ -125,9 +125,9 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                     <td><StateBadge state={s.ob.state} /></td>
                     <td className="pr-4">
                       <div className="row-actions flex items-center justify-end gap-0.5">
-                        <Link href={`/visits/new?store=${s.id}`} className="icon-btn" title="Iniciar visita" aria-label={`Iniciar visita en ${s.name}`}><Play size={15} /></Link>
-                        {s.lat != null && s.lng != null && <a href={`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`} target="_blank" rel="noreferrer" className="icon-btn" title="Cómo llegar" aria-label={`Cómo llegar a ${s.name}`}><MapPin size={15} /></a>}
-                        <Link href={`/stores/${s.id}`} className="icon-btn" title="Abrir ficha" aria-label={`Abrir ficha de ${s.name}`}><ChevronRight size={16} /></Link>
+                        <Link href={`/visits/new?store=${s.id}`} className="icon-btn" data-tip="Iniciar visita" aria-label={`Iniciar visita en ${s.name}`}><Play size={15} /></Link>
+                        {s.lat != null && s.lng != null && <a href={`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`} target="_blank" rel="noreferrer" className="icon-btn" data-tip="Cómo llegar" aria-label={`Cómo llegar a ${s.name}`}><MapPin size={15} /></a>}
+                        <Link href={`/stores/${s.id}`} className="icon-btn" data-tip="Abrir ficha" aria-label={`Abrir ficha de ${s.name}`}><ChevronRight size={16} /></Link>
                       </div>
                     </td>
                   </tr>

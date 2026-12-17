@@ -1,4 +1,5 @@
 "use client";
+import { Sheet } from "./Sheet";
 import { ScrollLock } from "@/lib/useScrollLock";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -133,11 +134,8 @@ export function ProductsManager({ products }: { products: Product[] }) {
       )}
 
       {d && (
-        <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 fade-in md:items-center" onClick={() => setD(null)}>
-          <ScrollLock />
-          <div role="dialog" aria-label={d.id ? "Editar producto" : "Nuevo producto"} onClick={(e) => e.stopPropagation()}
-            className="sheet-up max-h-[92dvh] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:rounded-lg">
-            <div className="flex items-center justify-between"><b className="text-lg">{d.id ? "Editar producto" : "Nuevo producto"}</b><button aria-label="Cerrar" className="p-2" onClick={() => setD(null)}><X size={18} /></button></div>
+        <Sheet title={d.id ? "Editar producto" : "Nuevo producto"} onClose={() => setD(null)} footer={<div className="flex gap-2">               {d.id && <button type="button" className="btn-secondary !text-red-600" onClick={remove} disabled={busy}>Eliminar</button>}               <button type="button" className="btn flex-1" onClick={save} disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>             </div>}>
+          <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Field label="Referencia" value={d.reference} onChange={(v) => setD({ ...d, reference: v })} maxLength={60} />
               <Field label="Marca" value={d.brand} onChange={(v) => setD({ ...d, brand: v })} maxLength={80} />
@@ -148,7 +146,7 @@ export function ProductsManager({ products }: { products: Product[] }) {
               <div className="label">Envase</div>
               <div className="flex flex-wrap gap-1.5">
                 {CONTAINERS.map(([k, l]) => (
-                  <button key={k} type="button" onClick={() => setD({ ...d, container: k })} className={clsx("tap min-h-10 rounded-full border px-4 text-sm", d.container === k ? "border-brand-600 bg-brand-600 text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700")}>{l}</button>
+                  <button key={k} type="button" onClick={() => setD({ ...d, container: k })} className="chip" aria-pressed={d.container === k}>{l}</button>
                 ))}
               </div>
             </div>
@@ -160,15 +158,15 @@ export function ProductsManager({ products }: { products: Product[] }) {
                   const on = capMl(d) === ml;
                   return (
                     <button key={ml} type="button" onClick={() => setD({ ...d, capacity: String(ml >= 1000 ? ml / 1000 : ml / 10).replace(".", ","), capUnit: ml >= 1000 ? "L" : "cl" })}
-                      className={clsx("tap min-h-9 rounded-full border px-3 text-xs", on ? "border-brand-600 bg-brand-600 text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700")}>{fmtCapacity(ml)}</button>
+                      className="chip" aria-pressed={on}>{fmtCapacity(ml)}</button>
                   );
                 })}
               </div>
               <div className="flex gap-2">
                 <Field className="flex-1" label="Otra capacidad" inputMode="decimal" value={d.capacity} onChange={(v) => setD({ ...d, capacity: v })} />
-                <div className="flex rounded-lg bg-slate-100 p-1">
+                <div className="seg self-end" role="tablist" aria-label="Unidad de capacidad">
                   {(["cl", "L"] as const).map((u) => (
-                    <button key={u} type="button" onClick={() => setD({ ...d, capUnit: u })} className={clsx("min-w-12 rounded-xl px-3 text-sm font-semibold", d.capUnit === u ? "bg-white shadow-card" : "text-slate-500")}>{u}</button>
+                    <button key={u} type="button" onClick={() => setD({ ...d, capUnit: u })} role="tab" aria-selected={d.capUnit === u} className="seg-item !min-w-12 !flex-none">{u}</button>
                   ))}
                 </div>
               </div>
@@ -178,7 +176,7 @@ export function ProductsManager({ products }: { products: Product[] }) {
               <div className="label">Unidades por pack</div>
               <div className="mb-2 flex flex-wrap gap-1.5">
                 {PACKS.map((n) => (
-                  <button key={n} type="button" onClick={() => setD({ ...d, pack: String(n) })} className={clsx("tap min-h-9 rounded-full border px-3 text-xs", d.pack === String(n) ? "border-brand-600 bg-brand-600 text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700")}>{n === 1 ? "Unidad" : `×${n}`}</button>
+                  <button key={n} type="button" onClick={() => setD({ ...d, pack: String(n) })} className="chip" aria-pressed={d.pack === String(n)}>{n === 1 ? "Unidad" : `×${n}`}</button>
                 ))}
               </div>
               <Field label="Otra cantidad" inputMode="numeric" value={d.pack} onChange={(v) => setD({ ...d, pack: v.replace(/\D/g, "") })} />
@@ -189,12 +187,8 @@ export function ProductsManager({ products }: { products: Product[] }) {
               <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--slate-900))]" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} /> Producto activo
             </label>
             {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
-            <div className="flex gap-2">
-              {d.id && <button type="button" className="btn-secondary !text-red-600" onClick={remove} disabled={busy}>Eliminar</button>}
-              <button type="button" className="btn flex-1" onClick={save} disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>
-            </div>
           </div>
-        </div>
+        </Sheet>
       )}
     </section>
   );

@@ -45,7 +45,7 @@ export function PullToRefresh() {
   const show = pull > 8 || busy;
   return (
     <div aria-hidden className="pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[45] -translate-x-1/2 md:hidden"
-      style={{ opacity: show ? 1 : 0, transform: `translate(-50%, ${busy ? 8 : pull / 2}px)`, transition: pull ? "none" : "all 250ms var(--ease)" }}>
+      style={{ opacity: show ? 1 : 0, transform: `translate(-50%, ${busy ? 8 : pull / 2}px)`, transition: pull ? "none" : "opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease)" }}>
       <span className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white shadow-card">
         <RefreshCw size={16} className={busy ? "animate-spin" : ""} style={{ transform: busy ? undefined : `rotate(${pull * 4}deg)` }} />
       </span>

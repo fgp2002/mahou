@@ -58,7 +58,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <div>
           <label className="label" htmlFor="home">Dirección de salida (cada día)</label>
           <input id="home" className="input" placeholder="Calle, número, código postal y municipio" value={v.home_address} onChange={(e) => setV({ ...v, home_address: e.target.value })} />
-          <p className="mt-1 text-xs text-slate-500">{v.home_address.trim() && v.home_address.trim() === initial.home_address.trim() ? (initial.home_located ? "✓ Localizada en el mapa." : "Se localizará al generar la próxima ruta.") : "Las rutas empiezan aquí y acaban en la última tienda."}</p>
+          <p className="mt-1 text-xs text-slate-500">{v.home_address.trim() && v.home_address.trim() === initial.home_address.trim() ? (initial.home_located ? "Localizada en el mapa." : "Se localizará al generar la próxima ruta.") : "Las rutas empiezan aquí y acaban en la última tienda."}</p>
         </div>
         <div><label className="label" htmlFor="defmin">Minutos por visita (sin historial)</label><input id="defmin" className="input sm:w-40" inputMode="numeric" value={v.default_minutes} onChange={(e) => setV({ ...v, default_minutes: e.target.value.replace(/\D/g, "") })} /></div>
       </div>

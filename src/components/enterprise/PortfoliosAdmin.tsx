@@ -48,13 +48,13 @@ export function PortfoliosAdmin({ canAssign, selected, people, companies, stores
         </div>
         <nav className="card !p-2" aria-label="Personas y empresas">
           {people.length === 0 && companies.length === 0 && <p className="p-3 text-sm text-slate-500">Da de alta usuarios con perfil GPV o reponedor, o empresas de servicio, para asignarles tiendas.</p>}
-          {people.length > 0 && <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">Personas</p>}
+          {people.length > 0 && <p className="px-3 pb-1 pt-2 text-2xs font-bold uppercase tracking-[0.1em] text-slate-400">Personas</p>}
           {people.map((p) => (
             <Link key={p.id} href={`/admin/portfolios?who=p:${p.id}`} className={clsx("flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm", person?.id === p.id ? "bg-brand-50 font-semibold text-brand-700" : "hover:bg-slate-100")}>
-              <User size={15} className="shrink-0 opacity-60" /><span className="min-w-0 flex-1 truncate">{p.name}<span className="block text-[11px] font-normal text-slate-500">{roleShort(p.role)}</span></span><span className="tabular-nums text-slate-500">{count("p", p.id)}</span>
+              <User size={15} className="shrink-0 opacity-60" /><span className="min-w-0 flex-1 truncate">{p.name}<span className="block text-2xs font-normal text-slate-500">{roleShort(p.role)}</span></span><span className="tabular-nums text-slate-500">{count("p", p.id)}</span>
             </Link>
           ))}
-          {companies.length > 0 && <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">Empresas de servicio</p>}
+          {companies.length > 0 && <p className="px-3 pb-1 pt-3 text-2xs font-bold uppercase tracking-[0.1em] text-slate-400">Empresas de servicio</p>}
           {companies.map((c) => (
             <Link key={c.id} href={`/admin/portfolios?who=c:${c.id}`} className={clsx("flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm", company?.id === c.id ? "bg-brand-50 font-semibold text-brand-700" : "hover:bg-slate-100")}>
               <Building2 size={15} className="shrink-0 opacity-60" /><span className="min-w-0 flex-1 truncate">{c.name}</span><span className="tabular-nums text-slate-500">{count("c", c.id)}</span>

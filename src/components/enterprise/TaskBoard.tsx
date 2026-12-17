@@ -19,7 +19,7 @@ export interface TaskRow {
 interface Person { id: string; name: string; role: string; org: string }
 interface Me { id: string; orgId: string | null; perms: string[]; isOwner: boolean }
 
-const PRIO: Record<string, string> = { alta: "bg-st-late text-[#fff]", media: "bg-amber-100 text-amber-800", baja: "bg-slate-100 text-slate-600" };
+const PRIO: Record<string, string> = { alta: "bg-red-100 text-red-700", media: "bg-amber-100 text-amber-800", baja: "bg-slate-100 text-slate-600" };
 
 export function TaskBoard({ tasks, tab, me, stores, people, companies, today, storeId }: {
   tasks: TaskRow[]; tab: string; me: Me; stores: Record<string, { name: string; town: string | null }>; people: Person[]; companies: { id: string; name: string }[]; today: string; storeId?: string;
@@ -184,7 +184,7 @@ function TaskDetail({ task, me, who, comp, store, people, companies, onClose }: 
           {events === null ? <div className="skeleton h-16" /> : (
             <ol className="space-y-2 border-l-2 border-slate-200 pl-3">
               {events.map((e) => (
-                <li key={e.id} className="text-[13px]">
+                <li key={e.id} className="text-sm">
                   <span className="text-slate-500">{new Date(e.created_at).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })} · {nameOf(e.actor)}</span>
                   <span className="block">{e.kind === "alta" ? "Creó la tarea" : e.kind === "estado" ? `${TASK_STATUS[e.from_status ?? ""]?.label ?? e.from_status} → ${TASK_STATUS[e.to_status ?? ""]?.label ?? e.to_status}` : e.kind === "asignacion" ? `Asignó a ${e.note}` : e.note}</span>
                 </li>

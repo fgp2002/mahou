@@ -43,9 +43,9 @@ export function StructureAdmin({ perms, units, people, companies, companyStores,
           <b className="min-w-0 truncate">{u.name}</b>
           <span className="text-xs text-slate-500">{storesIn[u.id] ?? 0} tiendas · {people[u.id] ?? 0} personas</span>
           <span className="ml-auto flex gap-1">
-            {canEdit && u.kind !== "pais" && <button className="btn-ghost !min-h-9 !px-2 text-xs" onClick={() => setMove(u)}><MapPin size={14} /> Tiendas</button>}
+            {canEdit && u.kind !== "pais" && <button className="btn-ghost !px-2 text-xs" onClick={() => setMove(u)}><MapPin size={14} /> Tiendas</button>}
             {canEdit && <button className="icon-btn" aria-label={`Editar ${u.name}`} onClick={() => setUnitForm({ edit: u })}><Pencil size={15} /></button>}
-            {canCreate && ck && <button className="btn-ghost !min-h-9 !px-2 text-xs" onClick={() => setUnitForm({ parent: u })}><Plus size={14} /> {unitKindName(ck)}</button>}
+            {canCreate && ck && <button className="btn-ghost !px-2 text-xs" onClick={() => setUnitForm({ parent: u })}><Plus size={14} /> {unitKindName(ck)}</button>}
           </span>
         </div>
         {kids.length > 0 && <ul>{kids.map((k) => <Node key={k.id} u={k} depth={depth + 1} />)}</ul>}
@@ -64,7 +64,7 @@ export function StructureAdmin({ perms, units, people, companies, companyStores,
       <section className="card space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="t-section">Empresas de servicio</h2>
-          {canComp && <button className="btn-secondary !min-h-9" onClick={() => setCompForm("new")}><Plus size={16} /> Nueva</button>}
+          {canComp && <button className="btn-secondary" onClick={() => setCompForm("new")}><Plus size={16} /> Nueva</button>}
         </div>
         <p className="text-sm text-slate-500">Empresas externas (p. ej. de conveniencia). Sus usuarios solo ven las tiendas que se les asignan.</p>
         {companies.length === 0 ? <p className="text-sm text-slate-500">Aún no hay empresas externas.</p> : (

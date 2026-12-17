@@ -47,7 +47,7 @@ export function TrashBin({ items }: { items: TrashItem[] }) {
               <li key={it.id} className="flex items-center gap-3 py-2.5 text-sm">
                 {it.thumb !== undefined && <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">{it.thumb && /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.thumb} alt="" className="h-full w-full object-cover" />}</span>}
                 <span className="min-w-0 flex-1"><b className="block truncate">{it.title}</b><span className="block truncate text-xs text-slate-500">{it.detail} · en la papelera desde {dmy(it.deleted_at.slice(0, 10))}</span></span>
-                <button className="btn-secondary !min-h-9 !px-3" disabled={busy === it.id} onClick={() => restore(it)} aria-label={`Recuperar ${it.title}`}><RotateCcw size={15} /><span className="hidden sm:inline">Recuperar</span></button>
+                <button className="btn-secondary !px-3" disabled={busy === it.id} onClick={() => restore(it)} aria-label={`Recuperar ${it.title}`}><RotateCcw size={15} /><span className="hidden sm:inline">Recuperar</span></button>
                 <button className="icon-btn !text-red-600" disabled={busy === it.id} onClick={() => purge(it)} aria-label={`Eliminar ${it.title} para siempre`}><Trash2 size={16} /></button>
               </li>
             ))}

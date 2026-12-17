@@ -103,9 +103,9 @@ export function VisitEquipment({ visitId, storeId, items, types, categories = []
                 <span className="min-w-0 flex-1">
                   <b className="block truncate">{equipmentTitle(e, t?.name ?? "Elemento")}{e.quantity > 1 ? ` ×${e.quantity}` : ""}</b>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500"><StatusBadge status={e.status} />{e.location}
-                    {d.reviewed && <span className="font-semibold text-green-700">✓ revisado</span>}
-                    {!!d.photos && <span className="font-semibold text-green-700">✓ {d.photos} foto{d.photos === 1 ? "" : "s"}</span>}
-                    {!!d.paid && <span className="font-semibold text-green-700">✓ {eur(d.paid)}</span>}
+                    {d.reviewed && <span className="font-semibold text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />revisado</span>}
+                    {!!d.photos && <span className="font-semibold text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />{d.photos} foto{d.photos === 1 ? "" : "s"}</span>}
+                    {!!d.paid && <span className="font-semibold text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />{eur(d.paid)}</span>}
                   </span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-slate-400" />

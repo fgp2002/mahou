@@ -11,7 +11,7 @@ import { VisitEquipment } from "./VisitEquipment";
 import { IncidentList } from "./IncidentList";
 import type { Incident } from "@/lib/incidents";
 import clsx from "clsx";
-import { Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon, Check, X } from "lucide-react";
 import { toast } from "./Toast";
 import { VisitPayments, type VisitPayment } from "./VisitPayments";
 import { VisitItems, type VisitItem } from "./VisitItems";
@@ -143,8 +143,8 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
         <div className="text-sm text-slate-500">{storeName} · {VISIT_TYPES[visit.visit_type]}</div>
         {running ? (
           <>
-            <div className="my-2 font-mono text-4xl">{fmt(secs)}</div>
-            <div className="text-xs text-slate-400">Previsto: {visit.planned_minutes} min</div>
+            <div className="t-num my-2 text-4xl font-bold tracking-[-0.02em]">{fmt(secs)}</div>
+            {visit.planned_minutes ? <div className="text-xs text-slate-500">Previsto: {visit.planned_minutes} min</div> : null}
           </>
         ) : (
           <div className="my-2 text-2xl font-semibold">{visit.status === "completed" ? `${visit.duration_minutes ?? "?"} min` : visit.status}</div>
@@ -165,7 +165,7 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
               <div><dt className="text-xs text-slate-500">Atendió</dt><dd className="font-semibold">{visit.contact_name_snapshot ?? "—"}</dd></div>
             </dl>
             {Object.values(visit.checklist ?? {}).some(Boolean) && (
-              <div><div className="text-xs font-semibold text-slate-500">Checklist</div><div className="mt-1 flex flex-wrap gap-1">{Object.entries(visit.checklist ?? {}).filter(([, v]) => v).map(([k]) => <span key={k} className="badge bg-green-100 text-green-700">✓ {k}</span>)}</div></div>
+              <div><div className="text-xs font-semibold text-slate-500">Checklist</div><div className="mt-1 flex flex-wrap gap-1">{Object.entries(visit.checklist ?? {}).filter(([, v]) => v).map(([k]) => <span key={k} className="badge bg-green-100 text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />{k}</span>)}</div></div>
             )}
             {([["Resultado", visit.result], ["Productos / elementos revisados", visit.items_reviewed], ["Incidencias (texto antiguo)", visit.incidents], ["Notas", visit.notes]] as const).filter(([, v]) => v).map(([l, v]) => (
               <div key={l}><div className="text-xs font-semibold text-slate-500">{l}</div><p className="whitespace-pre-line text-sm">{v}</p></div>
@@ -181,7 +181,7 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
                 {photos.map((p) => (
                   <div key={p.id}>
                     {p.thumb ?? p.url ? /* eslint-disable-next-line @next/next/no-img-element */ <a href={p.url ?? undefined} target="_blank" rel="noreferrer"><img src={(p.thumb ?? p.url)!} alt="Foto de la visita" loading="lazy" decoding="async" className="aspect-square w-full rounded-lg object-cover" /></a> : <div className="aspect-square rounded-lg bg-slate-100" />}
-                    <div className="mt-1 truncate text-[11px] text-slate-500">{(photoTagIds[p.id] ?? []).map((id) => allTags.find((t) => t.id === id)?.name).filter(Boolean).join(" · ")}</div>
+                    <div className="mt-1 truncate text-2xs text-slate-500">{(photoTagIds[p.id] ?? []).map((id) => allTags.find((t) => t.id === id)?.name).filter(Boolean).join(" · ")}</div>
                   </div>
                 ))}
               </div>
@@ -207,11 +207,12 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
       {running && step === 2 && <VisitItems visitId={visit.id} initial={items} editable />}
 
       {running && (
-        <ol className="flex items-center gap-2" aria-label="Pasos de la visita">
+        <ol className="seg" aria-label="Pasos de la visita">
           {STEPS.map((l, i) => (
-            <li key={l} className="flex flex-1 items-center gap-2">
-              <button type="button" onClick={() => setStep(i)} className={`tap flex h-8 min-w-0 flex-1 items-center justify-center rounded-full px-3 text-xs font-semibold ${i === step ? "bg-brand-600 text-[rgb(var(--on-accent))]" : i < step ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>
-                {i < step ? "✓ " : `${i + 1}. `}{l}
+            <li key={l} className="flex flex-1">
+              <button type="button" onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined} className="seg-item w-full">
+                {i < step ? <Check size={14} strokeWidth={2.6} className="text-green-600" aria-label="hecho" /> : <span className="t-num">{i + 1}</span>}
+                <span className="sm:hidden">{l.split(" y ")[0]}</span><span className="hidden sm:inline">{l}</span>
               </button>
             </li>
           ))}
@@ -225,7 +226,7 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
           {photos.map((p) => (
             <div key={p.id} className="relative">
               {p.thumb ?? p.url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={(p.thumb ?? p.url)!} alt="Foto de la visita" loading="lazy" decoding="async" className="aspect-square w-full rounded-xl object-cover" /> : <div className="aspect-square rounded-lg bg-slate-100" />}
-              <button aria-label="Eliminar foto" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-red-600" onClick={() => removePhoto(p)}>✕</button>
+              <button aria-label="Eliminar foto" className="btn-glass absolute right-1 top-1 h-11 w-11 !rounded-full !px-0 glass !text-red-600" onClick={() => removePhoto(p)}><X size={18} /></button>
               <PhotoTags photoId={p.id} allTags={allTags} selected={photoTagIds[p.id] ?? []}
                 onTagCreated={(t) => setAllTags((a) => [...a, t])}
                 onChange={(ids) => setPhotoTagIds((m) => ({ ...m, [p.id]: ids }))} />
@@ -242,11 +243,11 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
         </label>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <label className={clsx("btn-secondary cursor-pointer", linealBusy && "pointer-events-none opacity-60")}>
-          <ImageIcon size={16} /> Foto del lineal{linealDone ? ` ✓ ${linealDone}` : linealCount ? "" : " (primera)"}
+          <ImageIcon size={16} /> Foto del lineal{linealDone ? <span className="inline-flex items-center gap-1 text-green-700"><Check size={14} strokeWidth={2.6} aria-hidden />{linealDone}</span> : linealCount ? "" : " (primera)"}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { uploadLineal(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         {running && <button type="button" className="btn w-full" onClick={() => setStep(1)}>Siguiente: Elementos y pagos</button>}
-        {running && <button type="button" className="w-full py-1 text-sm text-slate-500 underline" onClick={cancel}>Cancelar visita</button>}
+        {running && <button type="button" className="btn-ghost w-full text-slate-500" onClick={cancel}>Cancelar visita</button>}
       </div>
       )}
 
@@ -268,7 +269,7 @@ export function VisitRunner({ visit, storeName, contacts, equipment, photos, typ
             <div className="flex flex-wrap gap-1.5">
               {checklistItems.map((c) => (
                 <button key={c} type="button" aria-pressed={!!check[c]} onClick={() => setCheck({ ...check, [c]: !check[c] })}
-                  className={clsx("tap min-h-10 rounded-full border px-3 text-sm", check[c] ? "border-green-600 bg-green-100 font-semibold text-green-700" : "border-slate-300 text-slate-600")}>{check[c] ? "✓ " : ""}{c}</button>
+                  className={clsx("tap inline-flex min-h-11 items-center gap-1 rounded-full border px-4 text-sm", check[c] ? "border-green-600 bg-green-100 font-semibold text-green-700" : "border-slate-300 text-slate-600")}>{check[c] && <Check size={14} strokeWidth={2.6} aria-hidden />}{c}</button>
               ))}
             </div>
           </div>

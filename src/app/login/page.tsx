@@ -48,14 +48,14 @@ export default function LoginPage() {
     <div className="scroll-root bg-slate-50">
       <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Marca: banda roja en el móvil, mitad de la pantalla en escritorio */}
-        <section className="relative flex flex-col justify-end overflow-hidden bg-brand-600 px-6 pb-16 pt-[max(2.5rem,env(safe-area-inset-top))] text-[#fff] lg:justify-between lg:px-14 lg:pb-14 lg:pt-14">
+        <section className="relative flex flex-col justify-end overflow-hidden bg-brand-600 px-6 pb-16 pt-[max(2.5rem,env(safe-area-inset-top))] text-on-photo lg:justify-between lg:px-14 lg:pb-14 lg:pt-14">
           <MahouEmblem size={360} tone="white" className="pointer-events-none absolute -right-20 -top-16 opacity-[0.07] lg:-bottom-24 lg:-right-24 lg:top-auto lg:h-[520px] lg:w-[520px]" />
           <MahouLogo height={44} tone="white" className="relative lg:h-[56px]" />
           <div className="relative mt-8 max-w-md lg:mt-0">
-            <p className="text-[1.65rem] font-extrabold leading-tight tracking-[-0.02em] lg:text-[2.6rem]">Gestión del punto de venta</p>
-            <p className="mt-2 text-sm text-[#fff]/85 lg:mt-4 lg:text-base">Visitas, rutas, tiendas, inventario e inversión en un solo sitio.</p>
+            <p className="text-2xl font-extrabold leading-tight tracking-[-0.02em] lg:text-4xl">Gestión del punto de venta</p>
+            <p className="mt-2 text-sm text-on-photo/85 lg:mt-4 lg:text-base">Visitas, rutas, tiendas, inventario e inversión en un solo sitio.</p>
           </div>
-          <p className="relative mt-6 hidden text-xs text-[#fff]/70 lg:block">Canal alimentación · Uso interno</p>
+          <p className="relative mt-6 hidden text-xs text-on-photo/70 lg:block">Canal alimentación · Uso interno</p>
         </section>
 
         <main className="relative -mt-8 flex justify-center px-4 pb-[max(2rem,env(safe-area-inset-bottom))] lg:mt-0 lg:items-center lg:px-10">

@@ -1,4 +1,5 @@
 "use client";
+import { FilterPanel, FilterSearch } from "./FilterPanel";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -15,7 +16,7 @@ export interface VisitRow {
 
 const ST: Record<string, string> = { planned: "Planificada", in_progress: "En curso", completed: "Completada", cancelled: "Cancelada" };
 const ST_STYLE: Record<string, string> = {
-  completed: "bg-st-ok text-[#fff]", in_progress: "bg-brand-600 text-[rgb(var(--on-accent))]", cancelled: "bg-st-none text-[#fff]", planned: "bg-slate-200 text-slate-700",
+  completed: "bg-green-100 text-green-700", in_progress: "bg-brand-50 text-brand-700", cancelled: "bg-slate-100 text-slate-600", planned: "bg-slate-200 text-slate-700",
 };
 const uniq = (xs: (string | null)[]): [string, string][] => [...new Set(xs.filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "es")).map((x) => [x, x]);
 
@@ -46,11 +47,9 @@ export function VisitsHistory({ rows }: { rows: VisitRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="card space-y-3">
-        <div className="relative">
-          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input !pl-10" placeholder="Buscar tienda, municipio, enseña o nota" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar en el historial" />
-        </div>
+      <FilterPanel active={[stores, banners].filter((x) => x.length).length + (status.join() !== "completed,in_progress" ? 1 : 0) + (from ? 1 : 0) + (to ? 1 : 0)} clearDisabled={!dirty}
+        onClear={() => { setQ(""); setStores([]); setBanners([]); setStatus(["completed", "in_progress"]); setFrom(""); setTo(""); }}
+        search={<FilterSearch label="Buscar en el historial" placeholder="Tienda, municipio, enseña o nota" value={q} onChange={setQ} />}>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <MultiFilter label="Tienda" values={stores} onChange={setStores} options={storeOpts} all="Todas" />
           <MultiFilter label="Enseña" values={banners} onChange={setBanners} options={bannerOpts} all="Todas" />
@@ -58,11 +57,8 @@ export function VisitsHistory({ rows }: { rows: VisitRow[] }) {
           <div className="min-w-0"><label className="label" htmlFor="vh-from">Desde</label><input id="vh-from" type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
           <div className="min-w-0"><label className="label" htmlFor="vh-to">Hasta</label><input id="vh-to" type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
         </div>
-        <div className="flex items-center justify-between text-sm text-slate-500">
-          <span>{shown.length} visitas</span>
-          {dirty && <button className="underline" onClick={() => { setQ(""); setStores([]); setBanners([]); setStatus(["completed", "in_progress"]); setFrom(""); setTo(""); }}>Limpiar filtros</button>}
-        </div>
-      </div>
+      </FilterPanel>
+      <p className="t-num px-1 text-sm text-slate-500">{shown.length} visitas</p>
 
       {shown.length === 0 ? (
         <div className="card"><EmptyState title="No hay visitas" text={rows.length ? "Ninguna visita coincide con los filtros." : "Empieza tu primera visita y quedará registrada aquí."}><Link href="/visits/new" className="btn">Iniciar visita</Link></EmptyState></div>
@@ -77,7 +73,7 @@ export function VisitsHistory({ rows }: { rows: VisitRow[] }) {
                 <Link href={`/visits/${v.id}`} className="row-link flex items-start gap-3 px-4 py-3">
                   <span className="w-12 shrink-0 text-center">
                     <span className="block text-lg font-bold leading-none">{v.date.slice(8, 10)}</span>
-                    <span className="block text-[11px] text-slate-500">{MONTHS[Number(v.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+                    <span className="block text-2xs text-slate-500">{MONTHS[Number(v.date.slice(5, 7)) - 1].slice(0, 3)}</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{v.store}</span>
@@ -86,7 +82,7 @@ export function VisitsHistory({ rows }: { rows: VisitRow[] }) {
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <span className={clsx("badge font-bold", ST_STYLE[v.status])}>{ST[v.status]}</span>
-                    {v.photos > 0 && <span className="flex items-center gap-1 text-[11px] text-slate-500"><Camera size={12} />{v.photos}</span>}
+                    {v.photos > 0 && <span className="flex items-center gap-1 text-2xs text-slate-500"><Camera size={12} />{v.photos}</span>}
                   </span>
                 </Link>
               </li>

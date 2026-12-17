@@ -35,10 +35,10 @@ export function StoreEconomy({ store, payments, agreements, types, categories, e
             <b className="block truncate">{a.title || typeById.get(a.type_id)?.name || "Acuerdo"}</b>
             <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
               <AgreementBadge status={a.status} />{PERIODICITY_LABEL[a.periodicity]} · {dmy(a.start_date)} → {a.end_date ? dmy(a.end_date) : "sin fin"}
-              {d != null && d >= 0 && d <= 60 && a.status !== "finalizado" && a.status !== "cancelado" && <span className="font-semibold text-[rgb(var(--st-soon))]">vence en {d} d</span>}
+              {d != null && d >= 0 && d <= 60 && a.status !== "finalizado" && a.status !== "cancelado" && <span className="font-semibold text-st-soon">vence en {d} d</span>}
             </span>
           </span>
-          <span className="shrink-0 text-right"><b className="block tabular-nums">{eur(Number(a.amount))}</b><span className="text-[11px] text-slate-500">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}/mes</span></span>
+          <span className="shrink-0 text-right"><b className="block tabular-nums">{eur(Number(a.amount))}</b><span className="text-2xs text-slate-500">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}/mes</span></span>
           <ChevronRight size={16} className="shrink-0 text-slate-400" />
         </button>
       </li>
@@ -48,14 +48,14 @@ export function StoreEconomy({ store, payments, agreements, types, categories, e
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-[11px] text-slate-500">Abonado en dinero</dt><dd className="font-bold tabular-nums">{eur(t.paidCash)}</dd></div>
-        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-[11px] text-slate-500">En especie (valorado)</dt><dd className="font-bold tabular-nums">{eur(t.paidInKind)}</dd>{unitStr && <dd className="text-[11px] text-slate-500">{unitStr}</dd>}</div>
-        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-[11px] text-slate-500">Pendiente</dt><dd className="font-bold tabular-nums">{eur(t.pending)}</dd></div>
-        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-[11px] text-slate-500">Acuerdos vigentes</dt><dd className="font-bold tabular-nums">{active.filter((a) => a.status === "en_ejecucion" || a.status === "aprobado").length}</dd></div>
+        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-2xs text-slate-500">Abonado en dinero</dt><dd className="font-bold tabular-nums">{eur(t.paidCash)}</dd></div>
+        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-2xs text-slate-500">En especie (valorado)</dt><dd className="font-bold tabular-nums">{eur(t.paidInKind)}</dd>{unitStr && <dd className="text-2xs text-slate-500">{unitStr}</dd>}</div>
+        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-2xs text-slate-500">Pendiente</dt><dd className="font-bold tabular-nums">{eur(t.pending)}</dd></div>
+        <div className="rounded-xl bg-slate-50 p-2.5"><dt className="text-2xs text-slate-500">Acuerdos vigentes</dt><dd className="font-bold tabular-nums">{active.filter((a) => a.status === "en_ejecucion" || a.status === "aprobado").length}</dd></div>
       </dl>
 
       <section className="space-y-2">
-        <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Acuerdos</h3><button className="btn-secondary !min-h-9" onClick={() => setAg("new")}><FileSignature size={15} /> Acuerdo</button></div>
+        <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Acuerdos</h3><button className="btn-secondary" onClick={() => setAg("new")}><FileSignature size={15} /> Acuerdo</button></div>
         {agreements.length === 0 ? <p className="text-sm text-slate-500">Sin acuerdos comerciales registrados.</p> : (
           <ul className="space-y-2">{active.map((a) => <AgRow key={a.id} a={a} />)}</ul>
         )}
@@ -63,7 +63,7 @@ export function StoreEconomy({ store, payments, agreements, types, categories, e
       </section>
 
       <section className="space-y-2">
-        <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Pagos</h3><button className="btn !min-h-9" onClick={() => setPay("new")}><Plus size={15} /> Pago</button></div>
+        <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Pagos</h3><button className="btn" onClick={() => setPay("new")}><Plus size={15} /> Pago</button></div>
         {payments.length === 0 ? <p className="text-sm text-slate-500">Sin pagos registrados.</p> : (
           <ul className="divide-y divide-slate-100">
             {payments.map((p) => {

@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { FREQ_LABEL } from "@/lib/types";
-import { STATE_LABEL } from "@/lib/domain/periodicity";
-import { FilterSelect } from "./FilterSelect";
-import { MultiFilter } from "./MultiFilter";
+import { StoreFilterFields, type Facets } from "./StoreFilterFields";
 import Link from "next/link";
 import { Map as MapIcon } from "lucide-react";
+import { FilterPanel, FilterSearch } from "./FilterPanel";
 import { filterQuery, loadFilters, saveFilters } from "@/lib/storeFilters";
 
-export interface Facets { towns: string[]; banners: string[]; chains: string[]; types: string[] }
+export type { Facets };
 
 /** Filtros que se aplican solos (sin botón) y mantienen la URL, para poder volver atrás o compartir. */
 export function StoreFilters({ facets }: { facets: Facets }) {
@@ -42,34 +40,17 @@ export function StoreFilters({ facets }: { facets: Facets }) {
     saveFilters(fq);
   }, [fq]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const f = (name: string, label: string, options: [string, string][], all?: string) => (
-    <MultiFilter label={label} values={sp.getAll(name)} onChange={(v) => push({ [name]: v })} options={options} all={all} />
-  );
-  const one = (name: string, label: string, options: [string, string][], all?: string) => (
-    <FilterSelect label={label} value={sp.get(name) ?? ""} onChange={(v) => push({ [name]: v })} options={options} all={all} />
-  );
-  const same = (xs: string[]): [string, string][] => xs.map((x) => [x, x]);
-  const anyFilter = ["q", "state", "town", "banner", "chain", "type", "freq", "audit", "geo"].some((k) => sp.get(k));
-
+  const keys = ["state", "town", "banner", "chain", "type", "freq", "audit", "geo"] as const;
+  const values = Object.fromEntries(keys.map((k) => [k, sp.getAll(k)]));
+  const active = keys.filter((k) => sp.get(k)).length;
+  const anyFilter = !!sp.get("q") || active > 0;
   return (
-    <div className="card space-y-3" aria-busy={pending}>
-      <input aria-label="Buscar" className="input" placeholder="Buscar nombre, municipio, dirección, ID" value={q}
-        onChange={(e) => { setQ(e.target.value); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => push({ q: e.target.value.trim() }), 250); }} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-        {f("state", "Estado", Object.entries(STATE_LABEL))}
-        {f("town", "Municipio", same(facets.towns))}
-        {f("banner", "Enseña", same(facets.banners), "Todas")}
-        {f("chain", "Cadena", same(facets.chains), "Todas")}
-        {f("type", "Tipo de tienda", same(facets.types))}
-        {f("freq", "Periodicidad", Object.entries(FREQ_LABEL), "Todas")}
-        {one("audit", "Audit", [["1", "Solo Audit"]], "Todas")}
-        {one("geo", "Ubicación", [["no", "Sin ubicación"]], "Todas")}
-      </div>
-      <div className="flex items-center gap-3">
-        <button className="btn-secondary" disabled={!anyFilter} onClick={() => { setQ(""); saveFilters(""); start(() => router.replace(path, { scroll: false })); }}>Limpiar filtros</button>
-        <Link className="btn-secondary" href={`/map${fq ? `?${fq}` : ""}`}><MapIcon size={16} /> Ver en el mapa</Link>
-        {pending && <span className="text-xs text-slate-400">Actualizando…</span>}
-      </div>
-    </div>
+    <FilterPanel busy={pending} active={active} clearDisabled={!anyFilter}
+      onClear={() => { setQ(""); saveFilters(""); start(() => router.replace(path, { scroll: false })); }}
+      search={<FilterSearch label="Buscar tiendas" placeholder="Nombre, municipio, dirección o ID" value={q}
+        onChange={(v) => { setQ(v); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => push({ q: v.trim() }), 250); }} />}
+      actions={<Link className="btn-secondary" href={`/map${fq ? `?${fq}` : ""}`}><MapIcon size={16} /> Ver en el mapa</Link>}>
+      <StoreFilterFields values={values} onChange={(k, v) => push({ [k]: v })} facets={facets} geo />
+    </FilterPanel>
   );
 }

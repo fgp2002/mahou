@@ -124,9 +124,9 @@ export function AgreementSheet({ agreement, store, types, categories, equipment,
       {tab === "calendario" && a && (
         <div className="space-y-3">
           <dl className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-[11px] text-slate-500">Mensual equiv.</dt><dd className="font-bold tabular-nums">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}</dd></div>
-            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-[11px] text-slate-500">Anual equiv.</dt><dd className="font-bold tabular-nums">{eur(annualEquivalent({ ...a, amount: Number(a.amount) }))}</dd></div>
-            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-[11px] text-slate-500">Vigencia</dt><dd className="text-sm font-semibold">{dmy(a.start_date)} → {a.end_date ? dmy(a.end_date) : "sin fin"}</dd></div>
+            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-2xs text-slate-500">Mensual equiv.</dt><dd className="font-bold tabular-nums">{eur(monthlyEquivalent({ ...a, amount: Number(a.amount) }))}</dd></div>
+            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-2xs text-slate-500">Anual equiv.</dt><dd className="font-bold tabular-nums">{eur(annualEquivalent({ ...a, amount: Number(a.amount) }))}</dd></div>
+            <div className="rounded-lg bg-slate-50 p-2"><dt className="text-2xs text-slate-500">Vigencia</dt><dd className="text-sm font-semibold">{dmy(a.start_date)} → {a.end_date ? dmy(a.end_date) : "sin fin"}</dd></div>
           </dl>
           {pays === null ? <div className="skeleton h-24" /> : (
             <ul className="divide-y divide-slate-100 text-sm">
@@ -135,7 +135,7 @@ export function AgreementSheet({ agreement, store, types, categories, equipment,
                 return (
                   <li key={d} className="flex items-center gap-2 py-2">
                     <span className="w-20 shrink-0 tabular-nums text-slate-500">{d.slice(5, 7)}/{d.slice(0, 4)}</span>
-                    <span className="flex flex-1 flex-wrap gap-1">{ps.length ? ps.map((p) => <span key={p.id} className={clsx("badge font-semibold", PAY_STYLE[p.status])}>{PAY_LABEL[p.status]} · {eur(Number(p.amount))}</span>) : <span className="text-xs font-semibold text-[rgb(var(--st-late))]">Sin pago registrado</span>}</span>
+                    <span className="flex flex-1 flex-wrap gap-1">{ps.length ? ps.map((p) => <span key={p.id} className={clsx("badge font-semibold", PAY_STYLE[p.status])}>{PAY_LABEL[p.status]} · {eur(Number(p.amount))}</span>) : <span className="text-xs font-semibold text-st-late">Sin pago registrado</span>}</span>
                   </li>
                 );
               })}

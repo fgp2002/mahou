@@ -56,7 +56,7 @@ export function PhotoTags({ photoId, allTags, selected, onTagCreated, onChange }
 
   return (
     <div className="mt-1.5">
-      <button type="button" onClick={() => setOpen(!open)} className="tap flex min-h-9 items-center gap-1.5 rounded-full bg-slate-100 px-3 text-xs text-slate-700">
+      <button type="button" onClick={() => setOpen(!open)} className="chip !bg-slate-100 !border-transparent">
         <Tag size={14} /> {chosen.length ? chosen.map((t) => t.name).join(" · ") : "Etiquetar"}
       </button>
       {open && (
@@ -67,7 +67,7 @@ export function PhotoTags({ photoId, allTags, selected, onTagCreated, onChange }
               <div className="flex flex-wrap gap-1.5">
                 {allTags.filter((t) => t.kind === kind).map((t) => (
                   <button key={t.id} type="button" onClick={() => toggle(t)}
-                    className={clsx("tap min-h-9 rounded-full border px-3 text-xs", selected.includes(t.id) ? "border-brand-600 bg-brand-600 text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700")}>
+                    className="chip" aria-pressed={selected.includes(t.id)}>
                     {t.name}
                   </button>
                 ))}

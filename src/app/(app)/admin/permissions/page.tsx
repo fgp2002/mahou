@@ -26,7 +26,7 @@ export default async function PermissionsPage({ searchParams }: { searchParams: 
       <PageHeader title="Roles y permisos" subtitle="Lo que puede hacer cada perfil. Las excepciones por persona se dan en Usuarios, con motivo y fecha de fin." />
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {ROLES.map((r) => (
-          <a key={r.key} href={`/admin/permissions?role=${r.key}`} className={clsx("chip shrink-0", r.key === role && "!border-brand-600 !bg-brand-600 !text-[#fff]")}>{r.short}</a>
+          <a key={r.key} href={`/admin/permissions?role=${r.key}`} aria-current={r.key === role ? "page" : undefined} className="chip">{r.short}</a>
         ))}
       </div>
       <section className="card space-y-1">

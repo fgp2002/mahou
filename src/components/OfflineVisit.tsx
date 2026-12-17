@@ -103,7 +103,7 @@ export function OfflineVisit() {
       <div className="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800"><CloudOff size={16} /> Sin conexión: todo se guarda en el móvil y se enviará solo al recuperar la red.</div>
       <div className="card text-center">
         <div className="text-sm text-slate-500">{v.storeName}</div>
-        {done ? <div className="my-2 text-xl font-bold">Visita guardada en el móvil ✓</div> : <div className="my-2 font-mono text-4xl">{fmt(secs)}</div>}
+        {done ? <div className="my-2 text-xl font-bold"><span className="inline-flex items-center gap-2"><Check size={22} strokeWidth={2.6} aria-hidden />Visita guardada en el móvil</span></div> : <div className="t-num my-2 text-4xl font-bold tracking-[-0.02em]">{fmt(secs)}</div>}
       </div>
       {done ? (
         <a href="/" className="btn w-full">Volver a Hoy</a>
@@ -124,7 +124,7 @@ export function OfflineVisit() {
                 const d = eqDone[e.id] ?? [];
                 return (
                   <div key={e.id} className="rounded-xl border border-slate-200 p-2.5">
-                    <div className="text-sm"><b>{e.name || t?.name || "Elemento"}{e.brand_name ? ` · ${e.brand_name}` : ""}</b> <span className="text-xs text-slate-500">{e.code}{e.location ? ` · ${e.location}` : ""}</span>{d.length > 0 && <span className="ml-1 text-xs font-semibold text-green-700">✓ {d.join(", ")}</span>}</div>
+                    <div className="text-sm"><b>{e.name || t?.name || "Elemento"}{e.brand_name ? ` · ${e.brand_name}` : ""}</b> <span className="text-xs text-slate-500">{e.code}{e.location ? ` · ${e.location}` : ""}</span>{d.length > 0 && <span className="ml-1 text-xs font-semibold text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />{d.join(", ")}</span>}</div>
                     <div className="mt-2 grid grid-cols-3 gap-1.5">
                       <button className="tap flex min-h-11 items-center justify-center gap-1 rounded-lg bg-slate-100 text-sm font-semibold" disabled={d.includes("revisado")} onClick={() => eqReview(e)}><Check size={15} /> Revisado</button>
                       <label className="tap flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-lg bg-slate-100 text-sm font-semibold"><Camera size={15} /> Foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={(ev) => { eqPhoto(e, ev.target.files); ev.target.value = ""; }} disabled={busy} /></label>
@@ -160,12 +160,12 @@ export function OfflineVisit() {
             <h2 className="t-section">Notas</h2>
             {checklist.length > 0 && (
               <div><label className="label">Checklist (opcional)</label><div className="flex flex-wrap gap-1.5">{checklist.map((c) => (
-                <button key={c} type="button" onClick={() => setCheck({ ...check, [c]: !check[c] })} className={`tap min-h-10 rounded-full border px-3 text-sm ${check[c] ? "border-green-600 bg-green-100 font-semibold text-green-700" : "border-slate-300 text-slate-600"}`}>{check[c] ? "✓ " : ""}{c}</button>
+                <button key={c} type="button" onClick={() => setCheck({ ...check, [c]: !check[c] })} className={`tap inline-flex min-h-11 items-center gap-1 rounded-full border px-4 text-sm ${check[c] ? "border-green-600 bg-green-100 font-semibold text-green-700" : "border-slate-300 text-slate-600"}`}>{check[c] && <Check size={14} strokeWidth={2.6} aria-hidden />}{c}</button>
               ))}</div></div>
             )}
             <div className="space-y-2 rounded-xl border border-slate-200 p-2.5">
               <label className="label">Incidencia</label>
-              {incDone.length > 0 && <p className="text-xs font-semibold text-green-700">✓ {incDone.join(", ")}</p>}
+              {incDone.length > 0 && <p className="text-xs font-semibold text-green-700"><Check size={14} strokeWidth={2.6} className="mr-0.5 inline align-[-2px]" aria-hidden />{incDone.join(", ")}</p>}
               <div className="grid grid-cols-2 gap-2">
                 <select className="input" value={inc.type} onChange={(e) => setInc({ ...inc, type: e.target.value })} aria-label="Tipo de incidencia">
                   {Object.entries(INCIDENT_TYPE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

@@ -1,4 +1,5 @@
 "use client";
+import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { filterQuery, loadFilters, saveFilters } from "@/lib/storeFilters";
 import Link from "next/link";
@@ -9,11 +10,11 @@ import type { DueState } from "@/lib/domain/periodicity";
 import { STATE_LABEL } from "@/lib/domain/periodicity";
 import { FREQ_LABEL } from "@/lib/types";
 import { googleMapsPlaceUrl } from "@/lib/domain/geo";
-import { FilterSelect } from "./FilterSelect";
-import { MultiFilter } from "./MultiFilter";
+import { StoreFilterFields, type FilterKey } from "./StoreFilterFields";
 import { MapSelectBar } from "./MapSelectBar";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { StartVisitButton } from "./StartVisitButton";
+import { X, Search, SlidersHorizontal, List, SquareDashedMousePointer, LocateFixed, Maximize2 } from "lucide-react";
 
 export interface MapStore {
   id: string; name: string; banner: string | null; town: string | null; address: string | null; postal_code: string | null;
@@ -22,18 +23,19 @@ export interface MapStore {
 }
 
 // Colores de estado: se conservan los de antes. Audit se indica con el anillo exterior negro.
-const COLORS: Record<DueState, string> = { sin_obligacion: "#8E8E93", cumplida: "#34C759", pendiente: "#FFCC00", proxima: "#FF9500", atrasada: "#FF3B30" };
-const STORE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#555" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>';
+const COLORS: Record<DueState, string> = { sin_obligacion: "rgb(var(--st-none))", cumplida: "rgb(var(--st-ok))", pendiente: "rgb(var(--st-pend))", proxima: "rgb(var(--st-soon))", atrasada: "rgb(var(--st-late))" };
+const BRAND = "rgb(var(--brand-600))", PIN_BG = "rgb(var(--on-photo))", PIN_INK = "rgb(var(--map-pin-ink))", AUDIT_RING = "rgb(var(--map-audit))";
+const STORE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>';
 
 function escapeAttr(s: string) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)); }
 
 function pinHtml(s: MapStore, picked = false): string {
-  const ring = picked ? "0 0 0 3px #fff, 0 0 0 7px #DE1F26, 0 4px 14px rgb(0 0 0 / .5)" : s.audit ? `0 0 0 3px ${COLORS[s.state]}, 0 0 0 5.5px #111` : `0 0 0 3px ${COLORS[s.state]}`;
+  const ring = picked ? `0 0 0 3px ${PIN_BG}, 0 0 0 7px ${BRAND}, 0 4px 14px rgb(0 0 0 / .5)` : s.audit ? `0 0 0 3px ${COLORS[s.state]}, 0 0 0 5.5px ${AUDIT_RING}` : `0 0 0 3px ${COLORS[s.state]}`;
   const inner = s.logo
     ? `<img src="${escapeAttr(s.logo)}" alt="" decoding="async" draggable="false" style="width:24px;height:24px;object-fit:contain;pointer-events:none" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/><span style="display:none">${STORE_SVG}</span>`
     : STORE_SVG;
-  const badge = picked ? '<span style="position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:#DE1F26;color:#fff;font:800 11px/18px system-ui;text-align:center;border:2px solid #fff">✓</span>' : "";
-  return `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:${ring}${s.approx && !picked ? ";opacity:.8" : ""}">${inner}${badge}</div>`;
+  const badge = picked ? `<span style="position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:${BRAND};border:2px solid ${PIN_BG};display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="${PIN_BG}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>` : "";
+  return `<div style="position:relative;width:34px;height:34px;border-radius:50%;background:${PIN_BG};color:${PIN_INK};display:flex;align-items:center;justify-content:center;box-shadow:${ring}${s.approx && !picked ? ";opacity:.8" : ""}">${inner}${badge}</div>`;
 }
 
 export function MapView({ stores }: { stores: MapStore[] }) {
@@ -80,6 +82,7 @@ export function MapView({ stores }: { stores: MapStore[] }) {
       (!banner.length || banner.includes(s.banner ?? "")) && (!chain.length || chain.includes(s.chain ?? "")) && (!type.length || type.includes(s.storeType ?? "")) &&
       (!t || `${s.name} ${s.town} ${s.address}`.toLowerCase().includes(t)));
   }, [stores, q, state, town, freq, audit, banner, chain, type]);
+  const activeCount = [state, town, freq, banner, chain, type].filter((x) => x.length).length + (audit ? 1 : 0);
   const filtersOn = !!(q || state.length || town.length || freq.length || audit || banner.length || chain.length || type.length);
   // Los filtros quedan en la URL y se recuerdan para la lista de tiendas.
   const fq = useMemo(() => {
@@ -186,7 +189,7 @@ export function MapView({ stores }: { stores: MapStore[] }) {
         const r = ref.current;
         if (!r) return;
         r.me?.remove();
-        r.me = r.L.circleMarker([p.coords.latitude, p.coords.longitude], { radius: 8, color: "#007AFF", fillOpacity: 0.8 }).addTo(r.map);
+        r.me = r.L.circleMarker([p.coords.latitude, p.coords.longitude], { radius: 8, color: `rgb(${getComputedStyle(document.documentElement).getPropertyValue("--map-me").trim()})`, fillOpacity: 0.8 }).addTo(r.map);
         r.map.setView([p.coords.latitude, p.coords.longitude], 13);
         setMsg(null);
       },
@@ -206,35 +209,43 @@ export function MapView({ stores }: { stores: MapStore[] }) {
   return (
     <div ref={wrap} className="flex h-[calc(100dvh-11.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-2 bg-slate-50 md:h-[calc(100dvh-7.5rem)]">
       <div className="flex gap-2">
-        <input className="input flex-1" placeholder="Buscar tienda o municipio…" aria-label="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn-secondary md:hidden" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>Filtros{filtersOn ? " •" : ""}</button>
-        <button className={picking ? "btn" : "btn-secondary"} aria-pressed={picking} onClick={() => { setPicking(!picking); setSel(null); }}>{picking ? "Seleccionando…" : "Seleccionar"}</button>
-        <button className="btn-secondary" onClick={locate} aria-label="Mi ubicación">Mi ubicación</button>
-        <button className="btn-secondary hidden md:inline-flex" onClick={fullscreen}>Pantalla completa</button>
+        <div className="relative min-w-0 flex-1">
+          <Search size={16} className="pointer-events-none absolute inset-y-0 left-3 my-auto text-slate-400" />
+          <input className="input !pl-9" placeholder="Tienda o municipio" aria-label="Buscar en el mapa" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <button type="button" className="btn-secondary md:hidden" aria-expanded={showFilters} aria-controls="map-filters" onClick={() => setShowFilters(!showFilters)}>
+          <SlidersHorizontal size={16} /> Filtros{activeCount ? <span className="seg-count !bg-slate-900 !text-slate-50">{activeCount}</span> : null}
+        </button>
       </div>
-      <div className="fold" data-open={showFilters}>
-        <div>
-          <div className="grid grid-cols-2 items-end gap-2 pb-1 md:grid-cols-3 xl:grid-cols-4">
-            <MultiFilter label="Estado" values={state} onChange={setState} options={Object.entries(STATE_LABEL)} />
-            <MultiFilter label="Municipio" values={town} onChange={setTown} options={towns} />
-            <MultiFilter label="Enseña" values={banner} onChange={setBanner} options={banners} all="Todas" />
-            <MultiFilter label="Cadena" values={chain} onChange={setChain} options={chains} all="Todas" />
-            <MultiFilter label="Tipo de tienda" values={type} onChange={setType} options={types} />
-            <MultiFilter label="Periodicidad" values={freq} onChange={setFreq} options={Object.entries(FREQ_LABEL)} all="Todas" />
-            <FilterSelect label="Audit" value={audit} onChange={setAudit} options={[["1", "Solo Audit"]]} all="Todas" />
-            <button className="btn-secondary" disabled={!filtersOn} onClick={() => { setQ(""); setState([]); setTown([]); setFreq([]); setAudit(""); setBanner([]); setChain([]); setType([]); }}>Limpiar filtros</button>
-            <a className="btn-secondary" href={`/stores${fq ? `?${fq}` : ""}`}>Ver en lista</a>
+      <div id="map-filters" className="fold" data-open={showFilters}>
+        <div className="space-y-3 pb-1">
+          <StoreFilterFields facets={{ towns: towns.map(([v]) => v), banners: banners.map(([v]) => v), chains: chains.map(([v]) => v), types: types.map(([v]) => v) }}
+            values={{ state, town, banner, chain, type, freq, audit: audit ? [audit] : [] }}
+            onChange={(k, v) => {
+              const set: Partial<Record<FilterKey, (x: string[]) => void>> = { state: setState, town: setTown, banner: setBanner, chain: setChain, type: setType, freq: setFreq, audit: (x) => setAudit(x[0] ?? "") };
+              set[k]?.(v);
+            }} />
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn-ghost" disabled={!filtersOn} onClick={() => { setQ(""); setState([]); setTown([]); setFreq([]); setAudit(""); setBanner([]); setChain([]); setType([]); }}>Limpiar filtros</button>
+            <a className="btn-secondary ml-auto" href={`/stores${fq ? `?${fq}` : ""}`}><List size={16} /> Ver en lista</a>
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-        {(Object.keys(COLORS) as DueState[]).map((k) => <span key={k} className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-full" style={{ background: COLORS[k] }} />{STATE_LABEL[k]}</span>)}
-        <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-full bg-white" style={{ boxShadow: "0 0 0 1.5px #94a3b8, 0 0 0 3px #111" }} />Audit (aro negro)</span>
-        <span>{filtered.length} de {stores.length}</span>
-        {msg && <span className="text-red-600" role="alert">{msg}</span>}
+      <div className="h-scroll flex items-center gap-x-3 whitespace-nowrap text-xs text-slate-600" aria-label="Leyenda">
+        {(Object.keys(COLORS) as DueState[]).map((k) => <span key={k} className="flex shrink-0 items-center gap-1.5"><i aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[k] }} />{STATE_LABEL[k]}</span>)}
+        <span className="flex shrink-0 items-center gap-1.5"><i aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-white" style={{ boxShadow: `0 0 0 1.5px ${AUDIT_RING}` }} />Audit</span>
+        <span className="ml-auto shrink-0 pl-3 font-semibold t-num text-slate-900">{filtered.length} de {stores.length}</span>
       </div>
+      {msg && <p className="text-sm text-red-600" role="alert">{msg}</p>}
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border border-slate-200">
         <div ref={el} className="h-full w-full" />
+        <div className={clsx("absolute right-3 top-3 z-[450] flex flex-col items-end gap-2", sel && "md:right-[21.75rem]")} data-no-ptr>
+          <button type="button" className="btn-glass glass" aria-pressed={picking} onClick={() => { setPicking(!picking); setSel(null); }}>
+            <SquareDashedMousePointer size={16} /> {picking ? "Terminar selección" : "Seleccionar tiendas"}
+          </button>
+          <button type="button" className="btn-glass glass !w-11 !px-0" onClick={locate} aria-label="Ir a mi ubicación"><LocateFixed size={18} /></button>
+          <button type="button" className="btn-glass glass hidden !w-11 !px-0 md:inline-flex" onClick={fullscreen} aria-label="Pantalla completa"><Maximize2 size={17} /></button>
+        </div>
         {!ready && <div className="skeleton absolute inset-0 z-[400] rounded-none" aria-label="Cargando mapa" />}
         {picking && (
           <MapSelectBar
@@ -248,7 +259,7 @@ export function MapView({ stores }: { stores: MapStore[] }) {
           <aside className="map-panel absolute inset-x-0 bottom-0 z-[500] max-h-[60%] overflow-y-auto rounded-t-3xl bg-white p-4 shadow-card md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-80 md:rounded-none" aria-label={`Ficha de ${sel.name}`}>
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-semibold">{sel.name}</h3>
-              <button aria-label="Cerrar ficha" className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center text-slate-500" onClick={() => setSel(null)}>✕</button>
+              <button aria-label="Cerrar ficha" className="-mr-2 -mt-2 flex h-11 w-11 items-center justify-center text-slate-500" onClick={() => setSel(null)}><X size={18} /></button>
             </div>
             <p className="text-sm text-slate-500">{sel.address}{sel.postal_code ? `, ${sel.postal_code}` : ""} {sel.town}</p>
             <dl className="my-3 space-y-1 text-sm">
@@ -268,7 +279,7 @@ export function MapView({ stores }: { stores: MapStore[] }) {
               {history.length === 0 ? <p className="text-sm text-slate-500">Sin visitas registradas.</p> : (
                 <ul className="divide-y divide-slate-100 text-sm">
                   {history.map((v) => (
-                    <li key={v.id}><Link href={`/visits/${v.id}`} className="flex justify-between py-1.5 hover:text-brand-600"><span>{v.visit_date.slice(8, 10)}/{v.visit_date.slice(5, 7)}/{v.visit_date.slice(0, 4)}</span><span className="text-slate-500">{v.status === "completed" ? `${v.duration_minutes ?? "?"} min` : "En curso"}</span></Link></li>
+                    <li key={v.id}><Link href={`/visits/${v.id}`} className="row-link -mx-2 flex min-h-11 items-center justify-between rounded-lg px-2"><span>{v.visit_date.slice(8, 10)}/{v.visit_date.slice(5, 7)}/{v.visit_date.slice(0, 4)}</span><span className="text-slate-500">{v.status === "completed" ? `${v.duration_minutes ?? "?"} min` : "En curso"}</span></Link></li>
                   ))}
                 </ul>
               )}

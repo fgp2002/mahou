@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Car, GripVertical, LocateFixed, Star, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Car, GripVertical, LocateFixed, Star, Trash2, X, AlertTriangle, UtensilsCrossed } from "lucide-react";
 import { toast } from "./Toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -174,14 +174,14 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
             ["Fin estimado", endTime ?? "—"],
             ["Ahorro", route.saved ? fmtDuration(Math.round(route.saved / 60)) : "—"],
           ].map(([l, v]) => (
-            <div key={l} className="rounded-lg bg-slate-50 p-2"><dt className="text-[11px] text-slate-500">{l}</dt><dd className="text-base font-bold tabular-nums">{v}</dd></div>
+            <div key={l} className="rounded-lg bg-slate-50 p-2"><dt className="text-2xs text-slate-500">{l}</dt><dd className="text-base font-bold tabular-nums">{v}</dd></div>
           ))}
         </dl>
         {route.saved ? <p className="text-xs text-slate-500">Ahorro: tiempo de conducción que te evita el orden optimizado frente a visitar las tiendas por orden de prioridad.</p> : null}
         {route.banners?.length ? <div className="flex flex-wrap items-center gap-1.5"><span className="text-slate-500">Solo enseñas:</span>{route.banners.map((b) => <span key={b} className="badge bg-brand-50 text-brand-700">{b}</span>)}</div> : null}
-        {route.is_estimate && <div className="rounded bg-amber-50 p-2 text-amber-800">⚠ Tiempos ESTIMADOS (no por carretera real). {route.provider}</div>}
+        {route.is_estimate && <div className="rounded bg-amber-50 p-2 text-amber-800"><AlertTriangle size={14} className="mr-1 inline align-[-2px]" aria-hidden />Tiempos ESTIMADOS (no por carretera real). {route.provider}</div>}
         {!route.is_estimate && route.provider && <div className="text-xs text-slate-400">Tiempos de trayecto: {route.provider}</div>}
-        {route.warnings.filter((w) => !w.startsWith("Tiempos")).map((w, i) => <div key={i} className="text-amber-700">⚠ {w}</div>)}
+        {route.warnings.filter((w) => !w.startsWith("Tiempos")).map((w, i) => <div key={i} className="text-amber-700"><AlertTriangle size={14} className="mr-1 inline align-[-2px]" aria-hidden />{w}</div>)}
         {!locked && (
           <div className="flex flex-wrap items-end gap-2 pt-1">
             <div><label className="label">Hora de salida</label><input type="time" className="input w-32" value={start} onChange={(e) => setStart(e.target.value)} /></div>
@@ -212,7 +212,7 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
           return (
           <Fragment key={s.id}>
           {route.lunch_start && route.lunch_after === i && (
-            <li className="my-2 flex items-center gap-3 rounded-lg border border-dashed border-slate-300 px-4 py-2.5 text-sm text-slate-600">🍽 Pausa para comer · {route.lunch_start.slice(0, 5)} (1 h)</li>
+            <li className="my-2 flex items-center gap-3 rounded-lg border border-dashed border-slate-300 px-4 py-2.5 text-sm text-slate-600"><UtensilsCrossed size={16} aria-hidden /> Pausa para comer · {route.lunch_start.slice(0, 5)} (1 h)</li>
           )}
           {!firstNoDrive && (
             <li aria-hidden className="flex items-center gap-2 py-1.5 pl-5 text-xs text-slate-500">

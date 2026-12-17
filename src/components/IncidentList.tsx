@@ -25,7 +25,7 @@ export function IncidentList({ incidents, storeId, storeNames, visitId, equipmen
   const Row = ({ i }: { i: Incident }) => (
     <li>
       <button type="button" onClick={() => setOpen(i)} className="tap flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
-        <AlertTriangle size={18} className={isOpen(i.status) ? "shrink-0 text-[rgb(var(--st-late))]" : "shrink-0 text-slate-300"} />
+        <AlertTriangle size={18} className={isOpen(i.status) ? "shrink-0 text-st-late" : "shrink-0 text-slate-300"} />
         <span className="min-w-0 flex-1">
           <b className="block truncate">{INCIDENT_TYPE_LABEL[i.type]}{storeNames && <span className="font-normal text-slate-500"> · {storeNames[i.store_id]}</span>}</b>
           {i.description && <span className="block truncate text-sm text-slate-600">{i.description}</span>}
@@ -47,7 +47,7 @@ export function IncidentList({ incidents, storeId, storeNames, visitId, equipmen
         </>
       )}
       {allowNew && storeId && <button className="btn-secondary w-full sm:w-auto" onClick={() => setOpen("new")}><Plus size={16} /> Incidencia</button>}
-      {!storeId && compact && openOnes.length > 0 && <Link href="/incidents" className="link text-sm">Ver todas</Link>}
+      {!storeId && compact && openOnes.length > 0 && <Link href="/incidents" className="link-action">Ver todas</Link>}
       {open && <IncidentSheet incident={current} storeId={current?.store_id ?? storeId!} visitId={visitId} equipment={equipment} types={types} onClose={() => setOpen(null)} />}
     </div>
   );

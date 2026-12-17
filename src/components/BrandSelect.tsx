@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { X } from "lucide-react";
 
 export interface Brand { id: string; name: string }
 const NEW = "__new__";
@@ -55,7 +56,7 @@ export function BrandSelect({ value, onChange, label = "Marca", compact = false 
           <input id={id} className="input" autoFocus placeholder="Nombre de la marca" value={name} maxLength={80}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); create(); } if (e.key === "Escape") setCreating(false); }} />
           <button type="button" className="btn" onClick={create}>Crear</button>
-          <button type="button" className="btn-secondary" onClick={() => setCreating(false)} aria-label="Cancelar">✕</button>
+          <button type="button" className="icon-btn border border-slate-300" onClick={() => setCreating(false)} aria-label="Cancelar"><X size={18} /></button>
         </div>
       ) : (
         <select id={id} className="input" aria-label={label} value={value ?? ""} onChange={(e) => {

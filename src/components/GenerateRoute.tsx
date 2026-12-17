@@ -75,7 +75,7 @@ export function GenerateRoute({ defaultDate, routeStart, embedded = false }: { d
                 const on = picked.includes(b.name);
                 return (
                   <button key={b.name} type="button" onClick={() => toggle(b.name)} aria-pressed={on}
-                    className={clsx("tap inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs", on ? "border-brand-600 bg-brand-600 text-[rgb(var(--on-accent))]" : "border-slate-300 text-slate-700")}>
+                    className="chip">
                     {on && <Check size={13} />}{b.name} <span className={on ? "opacity-80" : "text-slate-400"}>{b.stores}</span>
                   </button>
                 );

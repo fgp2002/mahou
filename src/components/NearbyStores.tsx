@@ -36,9 +36,10 @@ export function NearbyStores({ onPick }: { onPick: (s: PickedStore) => void }) {
 
   if (state === "loading") return <div className="card flex items-center gap-3 text-sm text-slate-500"><LocateFixed size={18} className="animate-pulse" /> Buscando dónde estás…</div>;
   if (state === "denied") return (
-    <div className="card flex flex-wrap items-center gap-3 text-sm text-slate-600">
-      <MapPin size={18} /> No se pudo usar tu ubicación. Elige la tienda abajo o
-      <button type="button" className="link" onClick={locate}>vuelve a intentarlo</button>.
+    <div className="card flex items-center gap-3 text-sm text-slate-600">
+      <MapPin size={18} className="shrink-0 text-slate-400" />
+      <span className="min-w-0 flex-1">No se pudo usar tu ubicación. Elige la tienda abajo.</span>
+      <button type="button" className="btn-secondary" onClick={locate}>Reintentar</button>
     </div>
   );
   return (

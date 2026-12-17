@@ -40,13 +40,13 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
               <Link key={id} href={`/inventory?${qs({ type: id })}`} className="card tap !p-3">
                 <div className="truncate text-xs text-slate-500">{t.name}</div>
                 <div className="text-2xl font-bold tabular-nums">{t.units}</div>
-                {t.review > 0 && <div className="text-[11px] font-semibold text-[rgb(var(--st-soon))]">{t.review} por revisar</div>}
+                {t.review > 0 && <div className="text-2xs font-semibold text-st-soon">{t.review} por revisar</div>}
               </Link>
             ))}
           </section>
           <div className="flex flex-wrap gap-1.5">
             {STATUS_ORDER.filter((s) => byStatus.get(s)).map((s) => (
-              <Link key={s} href={`/inventory?${qs({ status: s })}`} className="tap inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs">
+              <Link key={s} href={`/inventory?${qs({ status: s })}`} className="chip">
                 {STATUS_LABEL[s]} <b className="tabular-nums">{byStatus.get(s)}</b>
               </Link>
             ))}

@@ -1,16 +1,19 @@
 import clsx from "clsx";
 import { STATE_LABEL, type DueState } from "@/lib/domain/periodicity";
+import { AlertTriangle } from "lucide-react";
 
+// Estado de la tienda: fondo suave + texto oscuro del mismo tono (contraste ≥ 4,5:1) y punto de color.
 export const STATE_STYLE: Record<DueState, string> = {
-  sin_obligacion: "bg-st-none text-[#fff]",
-  cumplida: "bg-st-ok text-[#fff]",
-  pendiente: "bg-st-pend text-black",
-  proxima: "bg-st-soon text-[#fff]",
-  atrasada: "bg-st-late text-[#fff]",
+  sin_obligacion: "bg-slate-100 text-slate-600",
+  cumplida: "bg-green-100 text-green-700",
+  pendiente: "bg-amber-100 text-amber-800",
+  proxima: "bg-orange-100 text-orange-800",
+  atrasada: "bg-red-100 text-red-700",
 };
+const STATE_DOT: Record<DueState, string> = { sin_obligacion: "bg-st-none", cumplida: "bg-st-ok", pendiente: "bg-st-pend", proxima: "bg-st-soon", atrasada: "bg-st-late" };
 
 export function StateBadge({ state }: { state: DueState }) {
-  return <span className={clsx("badge font-bold", STATE_STYLE[state])}>{state === "atrasada" && <span aria-hidden className="mr-0.5">⚠</span>}{STATE_LABEL[state]}</span>;
+  return <span className={clsx("badge", STATE_STYLE[state])}><span aria-hidden className={clsx("h-1.5 w-1.5 rounded-full", STATE_DOT[state])} />{STATE_LABEL[state]}</span>;
 }
 
 export function Kpi({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: "red" | "green" | "amber" }) {
@@ -94,14 +97,14 @@ export function FeasibilityCard({ f, compact = false }: { f: import("@/lib/domai
     if (compact) return null;
     return (
       <div className="card flex items-center gap-3 text-sm">
-        <span className="badge bg-st-ok font-bold text-[#fff]">Mes viable</span>
+        <span className="badge bg-green-100 text-green-700">Mes viable</span>
         <span className="text-slate-600">{f.visitsNeeded} visitas obligatorias pendientes · {f.hoursNeeded} h necesarias de {f.hoursAvailable} h disponibles ({f.workDaysLeft} días laborables).</span>
       </div>
     );
   }
   return (
-    <section className="card space-y-2 border-[rgb(var(--st-late))] text-sm" role="alert">
-      <h2 className="flex items-center gap-2 font-bold text-[rgb(var(--st-late))]">⚠️ Planificación inviable este mes</h2>
+    <section className="card space-y-2 border-st-late text-sm" role="alert">
+      <h2 className="flex items-center gap-2 font-bold text-st-late"><AlertTriangle size={18} aria-hidden /> Planificación inviable este mes</h2>
       <p>Faltan <b>{f.visitsNeeded}</b> visitas obligatorias ({Object.entries(f.byFrequency).map(([k, v]) => `${v} ${k}`).join(", ")}). Necesitas unas <b>{f.hoursNeeded} h</b> y quedan <b>{f.hoursAvailable} h</b> en {f.workDaysLeft} días laborables.</p>
       {f.shortFixes
         ? <p className="text-slate-700"><b>Alternativa:</b> si las visitas que no son Audit duran 30 min, bastarían {f.hoursNeededShort} h y el mes sería viable.</p>

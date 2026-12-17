@@ -197,8 +197,8 @@ export function EquipmentSheet({ item, typeName, types, visitId, onClose }: { it
                   <a href={p.url ?? undefined} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-lg bg-slate-100">
                     {(p.thumb ?? p.url) && /* eslint-disable-next-line @next/next/no-img-element */ <img src={(p.thumb ?? p.url)!} alt="Foto del elemento" loading="lazy" className="h-full w-full object-cover" />}
                   </a>
-                  <figcaption className="mt-1 text-[11px] text-slate-500">{dmy(p.taken_at.slice(0, 10))}</figcaption>
-                  <button aria-label="Enviar foto a la papelera" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-red-600"
+                  <figcaption className="mt-1 text-2xs text-slate-500">{dmy(p.taken_at.slice(0, 10))}</figcaption>
+                  <button aria-label="Enviar foto a la papelera" className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-red-600"
                     onClick={async () => { if (!confirm("¿Enviar la foto a la papelera?")) return; const { error } = await trashPhoto(p.id); if (error) toast(error.message, "error"); else { toast("Foto en la papelera"); load(); } }}><Trash2 size={14} /></button>
                 </figure>
               ))}

@@ -91,7 +91,7 @@ export function LogosManager({ brands }: { brands: BrandRow[] }) {
         {brands.map((b) => (
           <li key={b.key} className="space-y-2 py-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-[#fff]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-on-photo">
                 {b.url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={b.url} alt={`Logotipo de ${b.key}`} loading="lazy" className="h-9 w-9 object-contain" /> : <span className="text-xs text-slate-400">—</span>}
               </span>
               <div className="min-w-0 flex-1">
