@@ -13,6 +13,7 @@ import { paymentValues, parseAmount } from "@/lib/paymentRecord";
 import { StorePicker, type PickedStore } from "./StorePicker";
 import { Segmented, Sheet } from "./Sheet";
 import { toast } from "./Toast";
+import { HoldButton } from "./HoldButton";
 
 interface Pay { id: string; amount: number; status: PayStatus; payment_date: string; period_start: string | null }
 interface HistoryRow { id: string; action: string; changes: Record<string, [unknown, unknown]>; created_at: string }
@@ -106,7 +107,7 @@ export function AgreementSheet({ agreement, store, types, categories, equipment,
   }
 
   async function trash() {
-    if (!a || !confirm("¿Enviar este acuerdo a la papelera? Sus pagos se conservan. Podrás recuperarlo desde Ajustes → Papelera.")) return;
+    if (!a) return;
     const { error } = await sb.from("agreements").update({ deleted_at: new Date().toISOString() }).eq("id", a.id);
     if (error) return toast(error.message, "error");
     toast("Acuerdo en la papelera");
@@ -118,7 +119,7 @@ export function AgreementSheet({ agreement, store, types, categories, equipment,
     <Sheet title={a ? (a.title || typeById.get(a.type_id)?.name || "Acuerdo") : "Nuevo acuerdo"}
       subtitle={a ? <span className="flex flex-wrap items-center gap-2"><AgreementBadge status={a.status} />{PERIODICITY_LABEL[a.periodicity]} · {eur(Number(a.amount))}{a.quantity ? ` · ${a.quantity} ${UNIT_LABEL[(a.unit ?? "eur") as Unit]}` : ""}</span> : "Un acuerdo es el compromiso; los pagos son los movimientos."}
       onClose={onClose}
-      footer={tab === "datos" ? <div className="flex gap-2">{a && <button className="btn-secondary !text-red-600" aria-label="Enviar a la papelera" onClick={trash}><Trash2 size={16} /></button>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar acuerdo"}</button></div> : undefined}>
+      footer={tab === "datos" ? <div className="flex gap-2">{a && <HoldButton className="btn-secondary !text-red-600" onConfirm={trash} label="Enviar a la papelera" hint="Mantén pulsado para enviar el acuerdo a la papelera (sus pagos se conservan)"><Trash2 size={16} /></HoldButton>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar acuerdo"}</button></div> : undefined}>
       {a && <div className="mb-3"><Segmented value={tab} onChange={setTab} options={[{ value: "calendario", label: "Pagos" }, { value: "datos", label: "Datos" }, { value: "historial", label: "Historial" }]} /></div>}
 
       {tab === "calendario" && a && (

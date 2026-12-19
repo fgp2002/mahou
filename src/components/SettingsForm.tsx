@@ -63,7 +63,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <div><label className="label" htmlFor="defmin">Minutos por visita (sin historial)</label><input id="defmin" className="input sm:w-40" inputMode="numeric" value={v.default_minutes} onChange={(e) => setV({ ...v, default_minutes: e.target.value.replace(/\D/g, "") })} /></div>
       </div>
       <div className="space-y-2 rounded-lg border border-slate-200 p-3">
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-4 w-4" checked={v.lunch_enabled} onChange={(e) => setV({ ...v, lunch_enabled: e.target.checked })} /> Pausa para comer flexible</label>
+        <label className="flex min-h-11 items-center justify-between gap-3 text-sm font-semibold">Pausa para comer flexible<input type="checkbox" role="switch" className="switch" checked={v.lunch_enabled} onChange={(e) => setV({ ...v, lunch_enabled: e.target.checked })} /></label>
         {v.lunch_enabled && (
           <div className="grid grid-cols-3 gap-3">
             <div><label className="label">Desde</label><input type="time" className="input" value={v.lunch_from} onChange={(e) => setV({ ...v, lunch_from: e.target.value })} /></div>
@@ -82,7 +82,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         </div>
       </div>
       <div><label className="label">Festivos (AAAA-MM-DD, separados por comas)</label><input className="input" value={v.holidays} onChange={(e) => setV({ ...v, holidays: e.target.value })} /></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.audit_first} onChange={(e) => setV({ ...v, audit_first: e.target.checked })} /> Priorizar tiendas Audit</label>
+      <label className="flex min-h-11 items-center justify-between gap-3 text-sm">Priorizar tiendas Audit<input type="checkbox" role="switch" className="switch" checked={v.audit_first} onChange={(e) => setV({ ...v, audit_first: e.target.checked })} /></label>
       <div>
         <label className="label">Duración por tipo de visita (min)</label>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">

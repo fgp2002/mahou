@@ -16,8 +16,7 @@ No hay un manual de marca de Mahou publicado. Se usa solo lo que se puede verifi
 | **Logo rojo sobre blanco** | Envase Mahou 2017 (Enric Aguilera / Ntity) | Superficies claras y limpias; el rojo se reserva para lo importante. |
 
 No se ha inventado tipografía corporativa ni emblemas: la tipografía del logotipo es propia de
-Mahou y no se usa como fuente de texto. Para la interfaz se usa **Inter**, de lectura cómoda en
-móvil.
+Mahou y no se usa como fuente de texto. Para la interfaz se usa **Outfit** (geométrica, de trazo ligero), cargada con `next/font`.
 
 ## 2. Color
 
@@ -103,3 +102,29 @@ Sombras `shadow-card` (reposo), `shadow-pop` (menús y modales), `shadow-brand` 
 - **Sin economía para quien no tiene permiso**: las cifras de pagos y acuerdos desaparecen (no se muestran a cero).
 - **Componentes**: `TaskBoard` (tareas con estados y validación), `ScopeViews` (indicadores, barras de cumplimiento, tablas por unidad y por persona), paneles de administración en hojas (`Sheet`).
 - **Colores de estado de tarea**: pendiente gris, asignada rojo suave, en curso ámbar, por validar naranja, validada verde, rechazada rojo.
+
+
+## Estilo cristal (diciembre 2026)
+
+Inspirado en un panel de referencia: fondo rosado desenfocado (`.app-backdrop`), tarjetas de vidrio
+esmerilado (`.card`, `.card-in`), banner granate (`.wine`), tarjeta oscura destacada (`.ink`), barra lateral
+en píldora oscura (`.rail`, `.rail-btn`) con menús por grupo, píldoras (`.pill-light`, `.pill-ghost`, `.pill-dark`)
+y barras con trama (`.hatch`, `.track-hatch`). En ordenador las tarjetas del panel se elevan 4 px al pasar
+el ratón (`.lift`). El rojo Mahou sigue siendo el acento; el granate sale de la misma familia.
+En modo oscuro el blanco de Tailwind es oscuro: dentro de `.wine`/`.ink` se usa `#fff` literal y en
+tarjetas `.soft` / `.hover-soft`.
+
+## Microinteracciones
+
+1. Interruptor elástico (`input.switch`, `role="switch"`) para ajustes de sí/no.
+2. Mantener para borrar (`HoldButton`) en lugar de la ventana «¿Seguro?».
+3. Botón magnético (`data-magnetic`, solo con ratón).
+4. Pestaña deslizante: la marca de `.seg` viaja entre pestañas (`Motion.tsx`).
+5. Esqueleto con brillo y contenido que aparece enfocándose (`.skeleton`, `.page-in`).
+6. Botón a progreso (`ProgressButton`) al generar la ruta.
+7. Menús que nacen del botón (`.pop-tr`, `.pop-l`) con filas en cascada (`.stagger`).
+8. Búsqueda desplegable: en el móvil el campo ocupa la barra y los resultados se despliegan.
+9. Inclinación por velocidad al arrastrar paradas de la ruta.
+10. Estrella líquida de «Prioritaria» (`LiquidStar`).
+
+Todas usan la curva única y se anulan con «reducir movimiento».

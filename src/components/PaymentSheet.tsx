@@ -14,6 +14,7 @@ import { paymentValues, parseAmount } from "@/lib/paymentRecord";
 import { BrandSelect } from "./BrandSelect";
 import { Segmented, Sheet } from "./Sheet";
 import { toast } from "./Toast";
+import { HoldButton } from "./HoldButton";
 
 export interface PaymentDefaults { typeId?: string; equipmentId?: string | null; agreementId?: string | null; amount?: number | null; quantity?: number | null; periodStart?: string | null; status?: PayStatus; visitId?: string | null }
 
@@ -104,7 +105,7 @@ export function PaymentSheet({ storeId, payment, types, categories, equipment, a
   }
 
   async function trash() {
-    if (!init || !confirm("¿Enviar este pago a la papelera? Podrás recuperarlo desde Ajustes → Papelera.")) return;
+    if (!init) return;
     const { error } = await sb.from("payment_records").update({ deleted_at: new Date().toISOString() }).eq("id", init.id);
     if (error) return toast(error.message, "error");
     toast("Pago en la papelera");
@@ -114,7 +115,7 @@ export function PaymentSheet({ storeId, payment, types, categories, equipment, a
 
   return (
     <Sheet title={init ? "Pago" : "Registrar pago"} subtitle={init ? `${init.concept_name ?? init.concept} · ${dmy(init.payment_date)}` : undefined} onClose={onClose}
-      footer={<div className="flex gap-2">{init && <button className="btn-secondary !text-red-600" onClick={trash} aria-label="Enviar a la papelera"><Trash2 size={16} /></button>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar"}</button></div>}>
+      footer={<div className="flex gap-2">{init && <HoldButton className="btn-secondary !text-red-600" onConfirm={trash} label="Enviar a la papelera" hint="Mantén pulsado para enviar el pago a la papelera"><Trash2 size={16} /></HoldButton>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar"}</button></div>}>
       {init && <div className="mb-3"><Segmented value={tab} onChange={setTab} options={[{ value: "datos", label: "Datos" }, { value: "historial", label: "Historial" }]} /></div>}
       {tab === "historial" && init ? (
         hist === null ? <div className="skeleton h-20" /> : hist.length === 0 ? <p className="text-sm text-slate-500">Sin cambios desde que se registró.</p> : (

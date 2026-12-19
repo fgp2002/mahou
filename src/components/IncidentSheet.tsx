@@ -14,6 +14,7 @@ import { daysOpen, INCIDENT_STATUS_LABEL, INCIDENT_STATUS_STYLE, INCIDENT_TYPE_L
 import type { PaymentType } from "@/lib/payments";
 import { Sheet, Segmented } from "./Sheet";
 import { toast } from "./Toast";
+import { HoldButton } from "./HoldButton";
 
 export function IncidentBadges({ i }: { i: Pick<Incident, "status" | "priority"> }) {
   return (
@@ -89,7 +90,7 @@ export function IncidentSheet({ incident, storeId, visitId, equipment = [], type
   }
 
   async function trash() {
-    if (!i || !confirm("¿Enviar la incidencia a la papelera?")) return;
+    if (!i) return;
     const { error } = await sb.from("incidents").update({ deleted_at: new Date().toISOString() }).eq("id", i.id);
     if (error) return toast(error.message, "error");
     toast("Incidencia en la papelera");
@@ -101,7 +102,7 @@ export function IncidentSheet({ incident, storeId, visitId, equipment = [], type
 
   return (
     <Sheet title={i ? INCIDENT_TYPE_LABEL[i.type] : "Nueva incidencia"} subtitle={i ? <span className="flex flex-wrap items-center gap-2"><IncidentBadges i={i} /><span>desde {dmy(i.opened_on)} · {daysOpen(i, today)} d</span></span> : undefined} onClose={onClose}
-      footer={<div className="flex gap-2">{i && <button className="btn-secondary !text-red-600" aria-label="Enviar a la papelera" onClick={trash}><Trash2 size={16} /></button>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={() => save()}>{busy ? "Guardando…" : "Guardar"}</button></div>}>
+      footer={<div className="flex gap-2">{i && <HoldButton className="btn-secondary !text-red-600" onConfirm={trash} label="Enviar a la papelera" hint="Mantén pulsado para enviar la incidencia a la papelera"><Trash2 size={16} /></HoldButton>}<button className="btn-secondary" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy} onClick={() => save()}>{busy ? "Guardando…" : "Guardar"}</button></div>}>
       <div className="space-y-3">
         <div><label className="label">Tipo</label>
           <div className="flex flex-wrap gap-1.5">{(Object.keys(INCIDENT_TYPE_LABEL) as IncidentType[]).map((t) => (

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 import { FormAssist } from "@/components/FormAssist";
 import { Tooltips } from "@/components/Tooltips";
+import { Motion } from "@/components/Motion";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const inter = Outfit({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Mahou · Gestión de visitas",
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("mahou-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}` }} />
       </head>
-      <body><FormAssist /><Tooltips />{children}</body>
+      <body><FormAssist /><Tooltips /><Motion />{children}</body>
     </html>
   );
 }

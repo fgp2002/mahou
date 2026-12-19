@@ -5,6 +5,7 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { dmy } from "@/lib/format";
 import { toast } from "./Toast";
+import { HoldButton } from "./HoldButton";
 
 export interface TrashItem { table: "visit_photos" | "store_equipment" | "payment_records" | "agreements" | "incidents"; id: string; title: string; detail: string; deleted_at: string; thumb?: string | null; paths?: string[] }
 const GROUP: Record<TrashItem["table"], string> = { visit_photos: "Fotos", store_equipment: "Elementos del inventario", payment_records: "Pagos", agreements: "Acuerdos", incidents: "Incidencias" };
@@ -24,7 +25,6 @@ export function TrashBin({ items }: { items: TrashItem[] }) {
     router.refresh();
   }
   async function purge(it: TrashItem) {
-    if (!confirm(`¿Eliminar «${it.title}» para siempre? No se podrá recuperar.`)) return;
     setBusy(it.id);
     if (it.paths?.length) await sb.storage.from("visit-photos").remove(it.paths);
     const { error } = await sb.from(it.table).delete().eq("id", it.id);
@@ -48,7 +48,7 @@ export function TrashBin({ items }: { items: TrashItem[] }) {
                 {it.thumb !== undefined && <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">{it.thumb && /* eslint-disable-next-line @next/next/no-img-element */ <img src={it.thumb} alt="" className="h-full w-full object-cover" />}</span>}
                 <span className="min-w-0 flex-1"><b className="block truncate">{it.title}</b><span className="block truncate text-xs text-slate-500">{it.detail} · en la papelera desde {dmy(it.deleted_at.slice(0, 10))}</span></span>
                 <button className="btn-secondary !px-3" disabled={busy === it.id} onClick={() => restore(it)} aria-label={`Recuperar ${it.title}`}><RotateCcw size={15} /><span className="hidden sm:inline">Recuperar</span></button>
-                <button className="icon-btn !text-red-600" disabled={busy === it.id} onClick={() => purge(it)} aria-label={`Eliminar ${it.title} para siempre`}><Trash2 size={16} /></button>
+                <HoldButton className="icon-btn !text-red-600" disabled={busy === it.id} onConfirm={() => purge(it)} label={`Eliminar ${it.title} para siempre`} hint="Mantén pulsado para eliminarlo para siempre (no se podrá recuperar)" ms={1500}><Trash2 size={16} /></HoldButton>
               </li>
             ))}
           </ul>

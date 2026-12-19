@@ -183,8 +183,8 @@ export function ProductsManager({ products }: { products: Product[] }) {
             </div>
 
             <Field label="Notas" rows={2} value={d.notes} onChange={(v) => setD({ ...d, notes: v })} />
-            <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--slate-900))]" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} /> Producto activo
+            <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
+              Producto activo <input type="checkbox" role="switch" className="switch" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} />
             </label>
             {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
           </div>

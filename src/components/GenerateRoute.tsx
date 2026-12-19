@@ -6,6 +6,7 @@ import { Check, ChevronDown, Store } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { currentPosition } from "@/lib/geoClient";
 import { madridDate } from "@/lib/domain/dates";
+import { ProgressButton } from "./ProgressButton";
 
 type Banner = { name: string; stores: number };
 
@@ -59,7 +60,7 @@ export function GenerateRoute({ defaultDate, routeStart, embedded = false }: { d
           <Store size={16} /> {picked.length ? `${picked.length} enseña${picked.length > 1 ? "s" : ""}` : "Todas las enseñas"}
           <ChevronDown size={15} className={clsx("transition-transform", open && "rotate-180")} />
         </button>
-        <button className="btn" onClick={go} disabled={busy}>{busy ? "Calculando…" : "Generar ruta"}</button>
+        <ProgressButton className="btn" data-magnetic onClick={go} busy={busy} busyLabel="Calculando ruta…">Generar ruta</ProgressButton>
       </div>
 
       {open && (

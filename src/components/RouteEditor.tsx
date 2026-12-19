@@ -1,6 +1,8 @@
 "use client";
-import { Fragment, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Car, GripVertical, LocateFixed, Star, Trash2, X, AlertTriangle, UtensilsCrossed } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Car, GripVertical, LocateFixed, Trash2, X, AlertTriangle, UtensilsCrossed } from "lucide-react";
+import { HoldButton } from "./HoldButton";
+import { LiquidStar } from "./LiquidStar";
 import { toast } from "./Toast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -74,14 +76,42 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
     for (let k = 0; k < items.length; k++) { const r = items[k].getBoundingClientRect(); if (y < r.top + r.height / 2) { to = k; break; } }
     return to;
   };
+  // La parada sigue al dedo y se inclina según la velocidad con la que la mueves.
+  const lift = useRef<{ el: HTMLElement; y0: number; y: number; t: number; tilt: number; rest: number } | null>(null);
+  const unlift = () => {
+    const l = lift.current;
+    if (!l) return;
+    clearTimeout(l.rest);
+    l.el.style.removeProperty("translate"); l.el.style.removeProperty("rotate");
+    lift.current = null;
+  };
   const onGrip = (i: number) => (e: React.PointerEvent) => {
     if (busy) return;
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    const el = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-stop]");
+    if (el) lift.current = { el, y0: e.clientY, y: e.clientY, t: performance.now(), tilt: 0, rest: 0 };
     setDrag({ from: i, to: i });
   };
-  const onGripMove = (e: React.PointerEvent) => { if (drag) setDrag({ ...drag, to: targetAt(e.clientY) }); };
+  const onGripMove = (e: React.PointerEvent) => {
+    if (!drag) return;
+    const l = lift.current;
+    if (l) {
+      const now = performance.now();
+      const v = (e.clientY - l.y) / Math.max(8, now - l.t); // px por ms
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      l.tilt = calm ? 0 : l.tilt * 0.6 + Math.max(-5, Math.min(5, -v * 4)) * 0.4;
+      l.y = e.clientY; l.t = now;
+      l.el.style.translate = `0 ${e.clientY - l.y0}px`;
+      l.el.style.rotate = `${l.tilt.toFixed(2)}deg`;
+      clearTimeout(l.rest);
+      l.rest = window.setTimeout(() => { if (lift.current) { lift.current.tilt = 0; lift.current.el.style.rotate = "0deg"; } }, 90);
+    }
+    const to = targetAt(e.clientY);
+    if (to !== drag.to) setDrag({ ...drag, to });
+  };
   const onGripUp = () => {
+    unlift();
     if (!drag) return;
     const { from, to } = drag;
     setDrag(null);
@@ -111,7 +141,16 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
     if (s.visit?.status === "planned") await sb.from("visits").delete().eq("id", s.visit.id);
     return sb.from("route_stops").delete().eq("id", s.id);
   });
-  const toggleForce = (s: StopView) => edit(() => sb.from("route_stops").update({ forced_priority: !s.forced_priority }).eq("id", s.id));
+  // La estrella responde al instante; si el guardado falla vuelve a su estado real.
+  const [prioNow, setPrioNow] = useState<Record<string, boolean>>({});
+  const prio = (s: StopView) => prioNow[s.id] ?? s.forced_priority;
+  const toggleForce = (s: StopView) => {
+    const next = !prio(s);
+    setPrioNow((m) => ({ ...m, [s.id]: next }));
+    return edit(() => sb.from("route_stops").update({ forced_priority: next }).eq("id", s.id));
+  };
+  // Cuando llega el dato guardado (o hay error), la estrella vuelve a seguir al servidor.
+  useEffect(() => { setPrioNow((m) => Object.fromEntries(Object.entries(m).filter(([id, v]) => !err && stops.find((x) => x.id === id)?.forced_priority !== v))); }, [stops, err]);
   const addStop = () => {
     if (!adding) return;
     if (stops.some((s) => s.store_id === adding.id)) return setErr("Esa tienda ya está en la ruta.");
@@ -135,9 +174,8 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
     setBusy(false);
     router.refresh();
   }
+  const doneCount = stops.filter((s) => s.visit?.status === "completed").length;
   async function removeRoute() {
-    const done = stops.filter((s) => s.visit?.status === "completed").length;
-    if (!confirm(`¿Eliminar la ruta de este día?${done ? ` Las ${done} visitas ya hechas se conservan en el historial.` : ""} Después podrás generar otra.`)) return;
     setBusy(true);
     setErr(null);
     const planned = stops.map((s) => s.visit).filter((v): v is NonNullable<typeof v> => !!v && v.status === "planned").map((v) => v.id);
@@ -196,7 +234,7 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
         </div>
         {!locked && (
           <div className="border-t border-slate-100 pt-3">
-            <button className="btn-secondary !text-red-600" disabled={busy} onClick={removeRoute}><Trash2 size={16} /> Eliminar ruta</button>
+            <HoldButton className="btn-secondary !text-red-600" disabled={busy} onConfirm={removeRoute} label="Eliminar ruta" hint={`Mantén pulsado para eliminar la ruta.${doneCount ? ` Las ${doneCount} visitas hechas se conservan.` : ""}`}><Trash2 size={16} /> Mantén para eliminar la ruta</HoldButton>
           </div>
         )}
         {err && <p className="text-red-600">{err}</p>}
@@ -220,10 +258,10 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
               <Car size={13} /> {i === 0 ? "Desde casa · " : ""}{fmtDuration(driveMin)} · {((s.distance_m_from_prev ?? 0) / 1000).toFixed(1)} km
             </li>
           )}
-          <li data-stop className={`card relative flex items-stretch gap-2 text-sm transition ${dragging ? "opacity-60 ring-2 ring-brand-500" : ""} ${dropHere ? "ring-2 ring-brand-300" : ""}`}>
+          <li data-stop className={`card relative flex items-stretch gap-2 text-sm transition ${dragging ? "drag-lift ring-2 ring-brand-500" : ""} ${dropHere ? "ring-2 ring-brand-300" : ""}`}>
             {!locked && (
               <button type="button" aria-label="Arrastrar para reordenar" className="-my-1 -ml-2 flex w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-400 active:cursor-grabbing"
-                onPointerDown={onGrip(i)} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={() => setDrag(null)}>
+                onPointerDown={onGrip(i)} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={() => { unlift(); setDrag(null); }}>
                 <GripVertical size={20} />
               </button>
             )}
@@ -247,7 +285,7 @@ export function RouteEditor({ route, stops }: { route: RouteView; stops: StopVie
                   </label>
                   <button className="btn-secondary h-11 w-11 !px-0" aria-label="Subir" disabled={busy || i === 0} onClick={() => move(i, -1)}><ArrowUp size={18} /></button>
                   <button className="btn-secondary h-11 w-11 !px-0" aria-label="Bajar" disabled={busy || i === stops.length - 1} onClick={() => move(i, 1)}><ArrowDown size={18} /></button>
-                  <button className={`btn-secondary h-11 w-11 !px-0 ${s.forced_priority ? "!text-amber-500" : ""}`} aria-label="Prioritaria" disabled={busy} onClick={() => toggleForce(s)}><Star size={18} fill={s.forced_priority ? "currentColor" : "none"} /></button>
+                  <button className={`btn-secondary h-11 w-11 !px-0 ${prio(s) ? "!text-amber-600" : ""}`} aria-label="Prioritaria" aria-pressed={prio(s)} disabled={busy} onClick={() => toggleForce(s)}><LiquidStar on={prio(s)} /></button>
                 </div>
               )}
             </div>

@@ -69,7 +69,7 @@ export function PaymentTypesManager({ types, usage, categories }: { types: Payme
                   <div><label className="label">Tipo de inversión</label><select className="input" value={f.cat} onChange={(e) => setF({ ...f, cat: e.target.value })}><option value="">Sin categoría</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
                   <div><label className="label">Se mide en</label><select className="input" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value as Unit })}>{(Object.keys(UNIT_NAME) as Unit[]).map((u) => <option key={u} value={u}>{UNIT_NAME[u]}</option>)}</select></div>
                   <div className="col-span-2"><label className="label">Notas</label><input className="input" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
-                  <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand-600))]" checked={f.inv} onChange={(e) => setF({ ...f, inv: e.target.checked })} /> Se instala en tienda (aparece en el inventario)</label>
+                  <label className="col-span-2 flex min-h-11 items-center justify-between gap-3 text-sm">Se instala en tienda (aparece en el inventario)<input type="checkbox" role="switch" className="switch" checked={f.inv} onChange={(e) => setF({ ...f, inv: e.target.checked })} /></label>
                   <div className="col-span-2 flex gap-2"><button className="btn" onClick={() => save(t)}>Guardar</button><button className="btn-secondary" onClick={() => setEdit(null)}>Cancelar</button></div>
                 </div>
               ) : (
@@ -97,7 +97,7 @@ export function PaymentTypesManager({ types, usage, categories }: { types: Payme
           <div className="col-span-2 sm:col-span-1"><label className="label">Tipo de inversión</label><select className="input" value={nf.cat} onChange={(e) => setNf({ ...nf, cat: e.target.value })}><option value="">Sin categoría</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
           <div><label className="label">Se mide en</label><select className="input" value={nf.unit} onChange={(e) => setNf({ ...nf, unit: e.target.value as Unit })}>{(Object.keys(UNIT_NAME) as Unit[]).map((u) => <option key={u} value={u}>{UNIT_NAME[u]}</option>)}</select></div>
         </div>
-        <label className="mt-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand-600))]" checked={nf.inv} onChange={(e) => setNf({ ...nf, inv: e.target.checked })} /> Se instala en tienda (aparece en el inventario)</label>
+        <label className="mt-2 flex min-h-11 items-center justify-between gap-3 text-sm">Se instala en tienda (aparece en el inventario)<input type="checkbox" role="switch" className="switch" checked={nf.inv} onChange={(e) => setNf({ ...nf, inv: e.target.checked })} /></label>
         <button className="btn mt-2" onClick={add}>Crear tipo</button>
       </div>
       {msg && <p className="text-sm text-slate-600" role="status">{msg}</p>}

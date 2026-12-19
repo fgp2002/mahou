@@ -106,7 +106,7 @@ function UnitSheet({ ctx, busy, onClose, onSave }: { ctx: { parent?: Unit; edit?
       footer={<div className="flex gap-2"><button className="btn-secondary flex-1" onClick={onClose}>Cancelar</button><button className="btn flex-1" disabled={busy || !name.trim()} onClick={() => onSave(name.trim(), ctx.edit ? active : undefined)}>Guardar</button></div>}>
       <div className="space-y-4">
         <label className="block"><span className="label">Nombre</span><input className="input" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
-        {ctx.edit && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={active} onChange={(e) => setActive(e.target.checked)} /> Activa</label>}
+        {ctx.edit && <label className="flex min-h-11 items-center justify-between gap-3 text-sm">Activa<input type="checkbox" role="switch" className="switch" checked={active} onChange={(e) => setActive(e.target.checked)} /></label>}
         <p className="text-xs text-slate-500">Usa los nombres reales de vuestra organización: la app no inventa estructura.</p>
       </div>
     </Sheet>
@@ -122,7 +122,7 @@ function CompanySheet({ c, busy, onClose, onSave }: { c: Company | null; busy: b
         <label className="block"><span className="label">Nombre de la empresa</span><input className="input" maxLength={120} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></label>
         {!c && <label className="block"><span className="label">CIF (opcional)</span><input className="input" maxLength={20} value={v.tax_id} onChange={(e) => setV({ ...v, tax_id: e.target.value })} /></label>}
         {!c && <label className="block"><span className="label">Notas (opcional)</span><textarea className="input min-h-20" maxLength={500} value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} /></label>}
-        {c && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} /> Activa (si la desactivas, no se le pueden asignar tiendas nuevas)</label>}
+        {c && <label className="flex min-h-11 items-center justify-between gap-3 text-sm">Activa (si la desactivas, no se le pueden asignar tiendas nuevas)<input type="checkbox" role="switch" className="switch" checked={v.active} onChange={(e) => setV({ ...v, active: e.target.checked })} /></label>}
       </div>
     </Sheet>
   );

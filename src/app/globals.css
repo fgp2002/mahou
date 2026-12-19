@@ -305,3 +305,154 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .leaflet-bar a:hover { background: rgb(var(--slate-100) / 0.6) !important; }
 .leaflet-top.leaflet-left { margin: 4px; }
 @media (prefers-reduced-transparency: reduce) { .leaflet-bar { background: rgb(var(--white)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ── Microinteracciones (misma curva y duraciones; ninguna rebota; todas se anulan con «reducir movimiento») ── */
+
+/* 1 · Interruptor elástico: para ajustes de sí/no. El círculo se estira mientras lo pulsas. */
+input[type="checkbox"].switch { appearance: none; -webkit-appearance: none; position: relative; width: 46px; height: 28px; border-radius: 9999px; margin: 0;
+  background: rgb(var(--slate-300)); cursor: pointer; flex-shrink: 0; transition: background-color var(--dur-2) var(--ease); -webkit-tap-highlight-color: transparent; }
+input[type="checkbox"].switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 9999px; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22), 0 0 0 0.5px rgb(0 0 0 / 0.04); transition: transform var(--dur-3) var(--ease), width var(--dur-2) var(--ease); }
+input[type="checkbox"].switch:checked { background: rgb(var(--green-600)); }
+input[type="checkbox"].switch:checked::before { transform: translateX(18px); }
+input[type="checkbox"].switch:active::before { width: 28px; }
+input[type="checkbox"].switch:checked:active::before { transform: translateX(12px); }
+input[type="checkbox"].switch:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
+input[type="checkbox"].switch:disabled { opacity: 0.5; cursor: not-allowed; }
+:root[data-theme="dark"] input[type="checkbox"].switch:checked { background: rgb(22 150 70); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input[type="checkbox"].switch:checked { background: rgb(22 150 70); } }
+
+/* 2 · Mantener para borrar: el botón se llena mientras lo mantienes pulsado (ver HoldButton.tsx). */
+.hold { position: relative; overflow: hidden; isolation: isolate; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.hold-fill { position: absolute; inset: 0; z-index: -1; background: rgb(var(--red-100)); transform-origin: left; transform: scaleX(var(--p, 0)); pointer-events: none; }
+
+/* 3 · Botón magnético (solo con ratón): el botón principal se acerca un poco al cursor. */
+[data-magnetic] { translate: var(--mx, 0) var(--my, 0); }
+[data-magnetic][data-magnet-on] { transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease), translate var(--dur-2) var(--ease); }
+[data-magnetic]:not([data-magnet-on]) { transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease), translate var(--dur-3) var(--ease); }
+
+/* 4 · Pestaña deslizante: la marca blanca de .seg viaja hasta la pestaña elegida (ver Motion.tsx). */
+.seg { position: relative; }
+.seg::before { content: ""; position: absolute; left: 0; top: 0; width: var(--seg-w, 0); height: var(--seg-h, 0); transform: translate(var(--seg-x, 0), var(--seg-y, 0));
+  border-radius: var(--r-sm); background: rgb(var(--white)); box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.08), 0 1px 3px rgb(var(--shadow-rgb) / 0.06);
+  opacity: var(--seg-o, 0); pointer-events: none; }
+.seg[data-slide="on"]::before { transition: transform var(--dur-3) var(--ease), width var(--dur-3) var(--ease), height var(--dur-3) var(--ease); }
+.seg[data-slide] > .seg-item { position: relative; z-index: 1; }
+.seg[data-slide] > .seg-item[aria-selected="true"], .seg[data-slide] > .seg-item[aria-current="page"] { background: transparent; box-shadow: none; }
+
+/* 5 · Esqueleto que revela: brillo que recorre el hueco y el contenido aparece enfocándose. */
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.skeleton { background-color: rgb(var(--slate-200)); background-image: linear-gradient(100deg, transparent 30%, rgb(var(--slate-100)) 50%, transparent 70%);
+  background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.page-in { animation: reveal var(--dur-3) var(--ease) both; }
+
+/* 6 · Botón a progreso: el botón se convierte en su propia barra mientras trabaja (ver ProgressButton.tsx). */
+.pbtn { position: relative; overflow: hidden; isolation: isolate; }
+.pbtn-bar { position: absolute; inset: 0; z-index: -1; background: rgb(var(--brand-700)); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform var(--dur-3) var(--ease); }
+.pbtn[data-busy="true"] { background: rgb(var(--brand-500)); cursor: progress; }
+.pbtn[data-busy="true"]:disabled { opacity: 1; }
+
+/* 7 · Menú que nace del botón: crece desde la esquina del botón que lo abre, con las filas en cascada. */
+@keyframes pop-tr { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.pop-tr { transform-origin: calc(100% - 22px) -8px; animation: pop-tr var(--dur-3) var(--ease) both; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.stagger > * { animation: row-in var(--dur-3) var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 30ms + 60ms); }
+
+/* 8 · Búsqueda desplegable: el campo se ensancha y los resultados se despliegan hacia abajo. */
+.collapse-x { transition: width var(--dur-3) var(--ease), opacity var(--dur-2) var(--ease), margin var(--dur-3) var(--ease); }
+@keyframes drop-down { from { clip-path: inset(0 0 100% 0 round 16px); opacity: 0.6; } to { clip-path: inset(0 0 0 0 round 16px); opacity: 1; } }
+.drop-down { animation: drop-down var(--dur-3) var(--ease) both; }
+
+/* 9 · Inclinación por velocidad: la parada que arrastras se inclina según lo rápido que la mueves. */
+.drag-lift { position: relative; z-index: 20; box-shadow: 0 14px 30px -10px rgb(var(--shadow-rgb) / 0.35); transition: rotate var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+
+/* 10 · Estrella líquida: al marcar «Prioritaria» la estrella se llena desde abajo con una ola (ver LiquidStar.tsx). */
+.ls-level { transform: translateY(var(--ls-y, 27px)); transition: transform 640ms var(--ease); }
+.liquid-star[data-on="true"] .ls-level { --ls-y: -4px; }
+@keyframes ls-wave { from { transform: translateX(0); } to { transform: translateX(-12px); } }
+.liquid-star[data-moving="true"] .ls-wave { animation: ls-wave 320ms linear infinite; }
+
+/* ── Estilo «cristal» del panel: fondo rosado desenfocado, tarjetas de vidrio esmerilado,
+      banner granate y barra lateral en píldora oscura. Rojo Mahou como acento. ── */
+:root {
+  --gl-bg: 255 255 255; --gl-a: 0.52; --gl-edge: 255 255 255; --gl-edge-a: 0.7; --gl-in: 255 255 255; --gl-in-a: 0.55;
+  --wine-1: 222 31 38; --wine-2: 150 18 40; --wine-3: 92 10 28; --ink-wine: 38 10 18;
+  --ink-ui: 38 10 18; --hatch: 190 92 122; --hatch-a: 0.38;
+  --bd-1: 245 214 222; --bd-2: 226 168 184; --bd-3: 190 92 122; --bd-4: 130 34 62; --bd-base: 240 222 228;
+}
+:root[data-theme="dark"] {
+  --gl-bg: 40 18 24; --gl-a: 0.55; --gl-edge: 255 255 255; --gl-edge-a: 0.1; --gl-in: 255 255 255; --gl-in-a: 0.06;
+  --bd-1: 70 18 32; --bd-2: 96 22 44; --bd-3: 60 12 26; --bd-4: 120 24 48; --bd-base: 22 9 13; --ink-ui: 120 20 42; --hatch: 255 255 255; --hatch-a: 0.16;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --gl-bg: 40 18 24; --gl-a: 0.55; --gl-edge: 255 255 255; --gl-edge-a: 0.1; --gl-in: 255 255 255; --gl-in-a: 0.06;
+  --bd-1: 70 18 32; --bd-2: 96 22 44; --bd-3: 60 12 26; --bd-4: 120 24 48; --bd-base: 22 9 13; --ink-ui: 120 20 42; --hatch: 255 255 255; --hatch-a: 0.16;
+} }
+
+/* Fondo: manchas de color muy desenfocadas, como una foto fuera de foco detrás del cristal. */
+.app-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; background:
+  radial-gradient(45% 55% at 8% 12%, rgb(var(--bd-1)) 0%, transparent 70%),
+  radial-gradient(40% 50% at 92% 8%, rgb(var(--bd-2) / 0.9) 0%, transparent 70%),
+  radial-gradient(55% 45% at 75% 95%, rgb(var(--bd-3) / 0.55) 0%, transparent 70%),
+  radial-gradient(35% 45% at 2% 90%, rgb(var(--bd-4) / 0.45) 0%, transparent 70%),
+  radial-gradient(30% 30% at 50% 45%, rgb(var(--bd-2) / 0.35) 0%, transparent 70%),
+  rgb(var(--bd-base)); }
+.app-backdrop::after { content: ""; position: absolute; inset: 0; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+body { background: rgb(var(--bd-base)); }
+.scroll-root { position: relative; z-index: 1; }
+
+@layer components {
+/* Tarjeta de cristal (toda la app). */
+.card { border-radius: 24px; border: 1px solid rgb(var(--gl-edge) / var(--gl-edge-a)); background: rgb(var(--gl-bg) / var(--gl-a));
+  -webkit-backdrop-filter: blur(24px) saturate(140%); backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 10px 30px -12px rgb(var(--bd-4) / 0.35); }
+.card-in { border-radius: 16px; background: rgb(var(--gl-in) / var(--gl-in-a)); border: 1px solid rgb(var(--gl-edge) / calc(var(--gl-edge-a) * 0.8)); }
+@media (prefers-reduced-transparency: reduce) { .card { background: rgb(var(--white)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Levantar al pasar el ratón (como whileHover y: -5). */
+@media (hover: hover) { .lift { transition: transform var(--dur-3) var(--ease), box-shadow var(--dur-3) var(--ease); }
+  .lift:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 18px 40px -14px rgb(var(--bd-4) / 0.45); } }
+
+/* Banner granate y tarjeta granate. */
+.wine { color: #fff; border-radius: 24px; border: 1px solid rgb(255 255 255 / 0.14);
+  background: radial-gradient(120% 140% at 0% 0%, rgb(var(--wine-1)) 0%, rgb(var(--wine-2)) 45%, rgb(var(--wine-3)) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 16px 40px -16px rgb(var(--wine-3) / 0.7); }
+.ink { color: #fff; border-radius: 24px; border: 1px solid rgb(255 255 255 / 0.08);
+  background: radial-gradient(120% 120% at 100% 0%, rgb(70 14 30) 0%, rgb(var(--ink-wine)) 60%);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.6); }
+.pill-light { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border-radius: 9999px; padding: 0 16px; font-size: var(--fs-sm); font-weight: 600; background: #fff; color: rgb(var(--ink-wine)); }
+.pill-ghost { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border-radius: 9999px; padding: 0 16px; font-size: var(--fs-sm); font-weight: 600; background: rgb(255 255 255 / 0.18); color: #fff; border: 1px solid rgb(255 255 255 / 0.25); }
+.pill-dark { display: inline-flex; min-height: 40px; align-items: center; gap: 6px; border-radius: 9999px; padding: 0 16px; font-size: var(--fs-sm); font-weight: 600; background: rgb(var(--ink-ui)); color: #fff; }
+:is(.pill-light, .pill-ghost, .pill-dark) { transition: transform var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); -webkit-tap-highlight-color: transparent; }
+:is(.pill-light, .pill-ghost, .pill-dark):active { transform: scale(0.97); }
+.soft { background-color: rgb(var(--gl-in) / var(--gl-in-a)); }
+@media (hover: hover) { .hover-soft:hover { background-color: rgb(var(--gl-in) / var(--gl-in-a)); } }
+.tag { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 2px 10px; font-size: var(--fs-2xs); font-weight: 600; background: rgb(var(--gl-in) / 0.6); }
+.wine .tag, .ink .tag { background: rgb(255 255 255 / 0.14); color: #fff; }
+.t-hero { font-size: var(--fs-2xl); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
+.t-big { font-size: clamp(2.5rem, 6vw, 3.5rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.t-card { font-size: var(--fs-lg); font-weight: 500; letter-spacing: -0.01em; }
+.accent { color: rgb(var(--brand-600)); }
+/* Barra de objetivo con trama rayada por delante. */
+.track-hatch { background-image: repeating-linear-gradient(135deg, rgb(var(--hatch) / var(--hatch-a)) 0 2px, transparent 2px 7px); }
+.hatch { background-image: repeating-linear-gradient(135deg, rgb(var(--hatch) / var(--hatch-a)) 0 2px, transparent 2px 7px); background-color: rgb(var(--gl-in) / 0.5); }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.grow-y { transform-origin: bottom; animation: grow-y 700ms var(--ease) both; }
+@keyframes grow-x2 { from { transform: scaleX(0); } }
+.grow-x { transform-origin: left; animation: grow-x2 900ms var(--ease) both; }
+
+}
+
+/* Barra lateral en píldora oscura (ordenador). */
+.rail { background: linear-gradient(180deg, rgb(70 20 34) 0%, rgb(var(--ink-wine)) 100%); border: 1px solid rgb(255 255 255 / 0.08); box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.6); }
+.rail-btn { position: relative; display: flex; height: 44px; width: 44px; align-items: center; justify-content: center; border-radius: 9999px; color: rgb(255 255 255 / 0.62);
+  transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); -webkit-tap-highlight-color: transparent; }
+.rail-btn:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+.rail-btn:active { transform: scale(0.94); }
+.rail-btn[data-on="true"] { color: #fff; background: radial-gradient(circle at 35% 30%, rgb(255 190 205) 0%, rgb(var(--brand-500)) 45%, rgb(var(--wine-2)) 100%);
+  box-shadow: 0 6px 18px -4px rgb(var(--brand-600) / 0.7), inset 0 1px 1px rgb(255 255 255 / 0.5); }
+.rail-btn[data-on="true"]::after { content: ""; position: absolute; right: -9px; top: 50%; width: 6px; height: 14px; margin-top: -7px; border-radius: 9999px; background: rgb(var(--ink-wine)); border: 2px solid rgb(var(--bd-2)); }
+@keyframes pop-l { from { opacity: 0; transform: translateX(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.pop-l { transform-origin: left center; animation: pop-l var(--dur-3) var(--ease) both; }
+

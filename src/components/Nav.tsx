@@ -1,9 +1,9 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { MahouLogo } from "./MahouLogo";
+import { MahouEmblem } from "./MahouLogo";
 import { Sheet } from "./Sheet";
 import { Sun, Store, Map, ClipboardList, Route, BarChart3, Settings, LogOut, Ellipsis, Plus, Wallet, Users, ShieldCheck } from "lucide-react";
 import { can } from "@/lib/enterprise/roles";
@@ -64,9 +64,18 @@ export function Nav({ perms = ["todo.todo"], who }: { unread?: number; perms?: s
   const router = useRouter();
   const isActive = useActive();
   const [more, setMore] = useState(false);
+  const [fly, setFly] = useState<{ label: string; top: number } | null>(null);
+  const flyRef = useRef<HTMLDivElement>(null);
   const groupActive = (g: Group) => (g.href ? isActive(g.href) : (g.items ?? []).some((i) => isActive(i.href)));
 
-  useEffect(() => setMore(false), [path]);
+  useEffect(() => { setMore(false); setFly(null); }, [path]);
+  useEffect(() => {
+    if (!fly) return;
+    const out = (e: MouseEvent) => { const t = e.target as Element; if (!flyRef.current?.contains(t) && !t.closest?.(".rail")) setFly(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setFly(null); };
+    document.addEventListener("mousedown", out); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", esc); };
+  }, [fly]);
 
   async function logout() {
     // Antes de salir se intenta enviar lo pendiente; lo que no se pueda enviar se queda guardado en el móvil.
@@ -79,65 +88,56 @@ export function Nav({ perms = ["todo.todo"], who }: { unread?: number; perms?: s
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <Link href="/" aria-label="Mahou · Inicio" className="flex h-[4.5rem] shrink-0 items-center bg-brand-600 px-6">
-          <MahouLogo height={30} tone="white" />
-        </Link>
-        {canVisit && (
-          <div className="px-3 pt-4">
-            <Link href="/visits/new" className="btn-secondary w-full"><Plus size={18} strokeWidth={2.2} /> Iniciar visita</Link>
-          </div>
-        )}
-        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Principal">
-          {groups.map((g) => {
-            const Icon = g.icon;
-            const act = groupActive(g);
-            if (g.href) {
+      {/* Ordenador: barra lateral en píldora oscura; cada grupo abre su menú al lado. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-24 items-stretch justify-center py-4 pl-4 lg:flex">
+        <div className="rail flex w-16 flex-col items-center rounded-[2rem] py-4">
+          <Link href="/" aria-label="Mahou · Inicio" data-tip="" className="mb-2 flex h-11 w-11 items-center justify-center"><MahouEmblem size={28} tone="white" /></Link>
+          {canVisit && <Link href="/visits/new" aria-label="Iniciar visita" className="rail-btn !bg-[#fff]/10 !text-[#fff]"><Plus size={20} strokeWidth={2.3} /></Link>}
+          <span aria-hidden className="my-3 h-px w-6 bg-[#fff]/15" />
+          <nav className="flex flex-1 flex-col items-center gap-2" aria-label="Principal">
+            {groups.map((g) => {
+              const Icon = g.icon;
+              const act = groupActive(g);
+              if (g.href) return <Link key={g.label} href={g.href} aria-label={g.label} aria-current={act ? "page" : undefined} data-on={act} className="rail-btn"><Icon size={19} strokeWidth={act ? 2.3 : 1.9} /></Link>;
               return (
-                <Link key={g.label} href={g.href} aria-current={act ? "page" : undefined}
-                  className={clsx("nav-item relative mb-2 flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold", act ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:bg-slate-100 hover:text-slate-900")}>
-                  {act && <span aria-hidden className="absolute -left-3 top-2 h-7 w-1 rounded-r-full bg-brand-600" />}
-                  <Icon size={19} strokeWidth={act ? 2.3 : 1.9} className="shrink-0" /> <span>{g.label}</span>
-                  <Pending />
-                </Link>
+                <button key={g.label} type="button" aria-label={g.label} aria-expanded={fly?.label === g.label} aria-haspopup="menu" data-on={act}
+                  className="rail-btn" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.label === g.label ? null : { label: g.label, top: r.top }); }}>
+                  <Icon size={19} strokeWidth={act ? 2.3 : 1.9} />
+                </button>
               );
-            }
-            return (
-              <div key={g.label} className="mb-3">
-                <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-2xs font-bold uppercase tracking-[0.1em] text-slate-400">
-                  <Icon size={14} strokeWidth={2.2} className={clsx("shrink-0", act && "text-brand-600")} /> {g.label}
-                </div>
-                <ul>
-                  {(g.items ?? []).map((i) => {
-                    const on = isActive(i.href);
-                    return (
-                      <li key={i.href}>
-                        <Link href={i.href} aria-current={on ? "page" : undefined}
-                          className={clsx("nav-item relative flex h-11 items-center rounded-xl px-3 text-sm", on ? "bg-brand-50 font-semibold text-brand-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")}>
-                          {on && <span aria-hidden className="absolute -left-3 top-2 h-7 w-1 rounded-r-full bg-brand-600" />}
-                          {i.label}
-                          <Pending />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            );
-          })}
-        </nav>
-        <div className="border-t border-slate-200 p-3">
-          {who && (
-            <div className="mb-1 px-3 py-1.5">
-              <div className="truncate text-sm font-semibold text-slate-800">{who.name}</div>
-              <div className="truncate text-xs text-slate-500">{who.role}</div>
-            </div>
-          )}
-          <button onClick={logout} className="nav-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-            <LogOut size={18} /> <span>Cerrar sesión</span>
+            })}
+          </nav>
+          <button type="button" aria-label={who ? `${who.name} · ${who.role}` : "Cuenta"} aria-haspopup="menu" aria-expanded={fly?.label === "__me"}
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.label === "__me" ? null : { label: "__me", top: r.top - 90 }); }}
+            className="mt-2 flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[rgb(255_200_212)] to-brand-600 text-sm font-semibold text-[#fff] ring-2 ring-[#fff]/20">
+            {(who?.name ?? "M").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
           </button>
         </div>
       </aside>
+      {fly && (
+        <div ref={flyRef} role="menu" className="pop-l card fixed left-[6.5rem] z-50 hidden w-60 !p-2 lg:block" style={{ top: Math.max(16, Math.min(fly.top - 8, (typeof window !== "undefined" ? window.innerHeight : 800) - 320)) }}>
+          {fly.label === "__me" ? (
+            <>
+              {who && <div className="px-3 py-2"><div className="truncate text-sm font-semibold">{who.name}</div><div className="truncate text-xs text-slate-500">{who.role}</div></div>}
+              <button role="menuitem" onClick={logout} className="nav-item flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 hover-soft"><LogOut size={18} /> Cerrar sesión</button>
+            </>
+          ) : (
+            <>
+              <div className="t-eyebrow px-3 pb-1 pt-2">{fly.label}</div>
+              <ul className="stagger">
+                {(groups.find((g) => g.label === fly.label)?.items ?? []).map((i, k) => {
+                  const on = isActive(i.href);
+                  return (
+                    <li key={i.href} style={{ "--i": k } as React.CSSProperties}>
+                      <Link role="menuitem" href={i.href} aria-current={on ? "page" : undefined} className={clsx("nav-item flex h-11 items-center rounded-xl px-3 text-sm", on ? "bg-brand-600 font-semibold text-[#fff]" : "text-slate-700 hover-soft")}>{i.label}<Pending /></Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
 
       {more && (
         <Sheet title="Más secciones" subtitle={who ? `${who.name} · ${who.role}` : undefined} onClose={() => setMore(false)}>
