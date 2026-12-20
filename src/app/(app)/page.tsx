@@ -137,7 +137,13 @@ export default async function Today() {
         <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#fff]/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 space-y-4">
-            <span className="tag max-md:mr-24"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[rgb(255_200_210)]" />{stops.length ? `${doneStops} de ${stops.length} paradas hechas` : "Sin ruta para hoy"}</span>
+            {/* Móvil: el avance del mes va en la misma fila que la etiqueta, pequeño y sin tapar el título. */}
+            <div className="flex items-center justify-between gap-3">
+              <span className="tag"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[rgb(255_200_210)]" />{stops.length ? `${doneStops} de ${stops.length} paradas hechas` : "Sin ruta para hoy"}</span>
+              <Ring value={monthPct} size={60} stroke={4} className="shrink-0 md:hidden" light label={`${monthPct}% del mes`}>
+                <span className="text-sm font-semibold t-num">{monthPct}%</span>
+              </Ring>
+            </div>
             <div>
               <h1 className="t-hero">{greeting}{name ? `, ${name}` : ""} — <em className="font-medium">{stops.length ? (doneStops === stops.length ? "ruta completada" : "la ruta está en marcha") : "organiza el día"}</em></h1>
               <p className="mt-1 text-sm text-[#fff]/75">{month.pending} visitas faltan este mes y {openInc.length} incidencia{openInc.length === 1 ? "" : "s"} abierta{openInc.length === 1 ? "" : "s"}.</p>
@@ -153,7 +159,7 @@ export default async function Today() {
               {can(perms, "visitas.crear") && <Link href="/visits/new" className="pill-ghost"><Plus size={15} /> Nueva visita</Link>}
             </div>
           </div>
-          <Ring value={monthPct} size={136} stroke={7} className="shrink-0 max-md:absolute max-md:-right-2 max-md:-top-3 max-md:origin-top-right max-md:scale-[0.6] md:self-center" light>
+          <Ring value={monthPct} size={136} stroke={7} className="shrink-0 max-md:!hidden md:self-center" light label={`${monthPct}% del mes`}>
             <span className="text-3xl font-medium t-num">{monthPct}%</span><span className="text-2xs text-[#fff]/70">del mes</span>
           </Ring>
         </div>
@@ -388,16 +394,20 @@ export default async function Today() {
 }
 
 /** Anillo de progreso (se dibuja al entrar). */
-function Ring({ value, size, stroke, light = false, className = "", children }: { value: number; size: number; stroke: number; light?: boolean; className?: string; children?: React.ReactNode }) {
+function Ring({ value, size, stroke, light = false, className = "", label, children }: { value: number; size: number; stroke: number; light?: boolean; className?: string; label?: string; children?: React.ReactNode }) {
   const r = (size - stroke) / 2;
   const len = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(100, value));
+  // Sin transformaciones CSS (escalar o girar): en iPhone creaban un recuadro oscuro detrás del círculo.
+  // El giro para empezar arriba va dentro del propio dibujo.
   return (
-    <span className={`relative inline-flex items-center justify-center ${className}`} style={{ width: size, height: size }} role="img" aria-label={`${v}%`}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className={light ? "stroke-[#fff]/20" : "stroke-[rgb(var(--hatch)/var(--hatch-a))]"} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" className={`ring-arc ${light ? "stroke-[#fff]" : "stroke-brand-600"}`}
-          strokeDasharray={len} strokeDashoffset={len * (1 - v / 100)} style={{ "--ring-len": len } as React.CSSProperties} />
+    <span className={`relative inline-flex items-center justify-center ${className}`} style={{ width: size, height: size }} role="img" aria-label={label ?? `${v}%`}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="overflow-visible">
+        <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className={light ? "stroke-[#fff]/20" : "stroke-[rgb(var(--hatch)/var(--hatch-a))]"} />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" className={`ring-arc ${light ? "stroke-[#fff]" : "stroke-brand-600"}`}
+            strokeDasharray={len} strokeDashoffset={len * (1 - v / 100)} style={{ "--ring-len": len } as React.CSSProperties} />
+        </g>
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight">{children}</span>
     </span>

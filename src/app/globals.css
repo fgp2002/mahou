@@ -510,3 +510,12 @@ body { background: rgb(var(--bd-base)); }
 .tabbar[data-compact="true"] .tab-label { max-height: 0; margin-top: 0; opacity: 0; }
 .tabbar[data-compact="true"] .tab-ico { transform: scale(0.9); }
 .tabbar[data-compact="true"] .tab-plus { height: 2.25rem; width: 2.75rem; border-radius: 0.875rem; }
+
+/* Leyenda del mapa: si no cabe, se difumina por el borde en vez de cortarse en seco. */
+.legend-fade { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+/* Créditos del mapa: obligatorios, pero discretos (una línea, píldora de cristal, sin bloque blanco). */
+.map-box .leaflet-control-attribution { margin: 0 8px 6px 0 !important; padding: 2px 8px !important; border-radius: 9999px; font-size: 10px; line-height: 16px;
+  max-width: calc(100vw - 64px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgb(var(--glass-bg) / 0.7) !important; color: rgb(var(--slate-600)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.map-box .leaflet-control-attribution a { color: inherit; }
+.map-box .leaflet-control-attribution .leaflet-attribution-flag { display: none !important; }

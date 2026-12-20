@@ -231,13 +231,13 @@ export function MapView({ stores }: { stores: MapStore[] }) {
           </div>
         </div>
       </div>
-      <div className="h-scroll flex items-center gap-x-3 whitespace-nowrap text-xs text-slate-600" aria-label="Leyenda">
+      <div className="h-scroll legend-fade flex items-center gap-x-3 whitespace-nowrap text-xs text-slate-600" aria-label="Leyenda">
         {(Object.keys(COLORS) as DueState[]).map((k) => <span key={k} className="flex shrink-0 items-center gap-1.5"><i aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[k] }} />{STATE_LABEL[k]}</span>)}
         <span className="flex shrink-0 items-center gap-1.5"><i aria-hidden className="inline-block h-2.5 w-2.5 rounded-full bg-white" style={{ boxShadow: `0 0 0 1.5px ${AUDIT_RING}` }} />Audit</span>
         <span className="ml-auto shrink-0 pl-3 font-semibold t-num text-slate-900">{filtered.length} de {stores.length}</span>
       </div>
       {msg && <p className="text-sm text-red-600" role="alert">{msg}</p>}
-      <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-lg border border-slate-200">
+      <div className="map-box relative isolate min-h-0 flex-1 overflow-hidden rounded-3xl border border-slate-200">
         <div ref={el} className="h-full w-full" />
         <div className={clsx("absolute right-3 top-3 z-[450] flex flex-col items-end gap-2", sel && "md:right-[21.75rem]")} data-no-ptr>
           <button type="button" className="btn-glass glass" aria-pressed={picking} onClick={() => { setPicking(!picking); setSel(null); }}>
